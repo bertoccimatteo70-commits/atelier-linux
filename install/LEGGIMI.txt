@@ -1,0 +1,28 @@
+Atelier Linux 1.0 - installazione da PC e da tablet Android
+
+Questi file sono la versione installabile a mano. L'app funziona senza rete
+dopo la prima apertura: i dati restano nel browser.
+
+1) Installazione da PC (Windows, macOS o Linux) con Chrome o Edge
+   - Metti la cartella con questi file in un posto fisso.
+   - Apri un terminale dentro la cartella e avvia un server:
+       python3 -m http.server 8080
+     oppure, se hai Node:
+       npx serve -l 8080 .
+   - Apri http://localhost:8080 nel browser.
+   - Nella barra indirizzi premi l'icona "Installa app" (o menu, poi
+     "Installa Atelier Linux").
+   - L'app compare nel menu Start e si apre in una finestra propria.
+
+2) Installazione su tablet Android con Chrome
+   - Metti i file su un indirizzo web HTTPS (per esempio GitHub Pages,
+     Netlify, Cloudflare Pages o un tuo server).
+   - Apri l'indirizzo con Chrome.
+   - Menu (tre puntini), poi "Installa app" o "Aggiungi a schermata Home".
+   - L'icona "Atelier" compare nella schermata Home e si apre a tutto schermo.
+
+Note
+- Per installare l'app, il PC e il tablet devono usare un indirizzo sicuro:
+  localhost oppure https.
+- Per il PC non serve la rete: basta un server locale.
+- I tuoi documenti si salvano dal menu Impostazioni, con "Copia di sicurezza".
