@@ -65,22 +65,22 @@ con Chrome o Edge e premi il pulsante "Installa".
    - L'icona "Atelier" compare nella schermata Home e si apre a tutto schermo.
 
 Novita' della versione ${shortVersion}
-- Negozio: installa e disinstalla PWA, app web e giochi. Le app installate
-  compaiono in Start, nella ricerca, sulla scrivania e nel dock, con icona e
-  finestra proprie.
-- App web dentro Atelier: si aprono in una finestra del sistema quando il sito
-  lo consente, con il pulsante "Apri in scheda" sempre pronto.
-- PWA o sito web: il badge distingue le PWA dai siti web normali.
-- Liquid Glass: vetro, blur, riflessi e animazioni regolabili o disattivabili,
-  con modalita' prestazioni per tablet e dispositivi meno potenti.
-- Impostazioni complete: temi chiaro/scuro/automatico, colori anche
-  personalizzati, sfondi anche con una tua foto, dimensioni, scrivania e dock,
-  applicazioni, PWA, notifiche e permessi, lingua di date e ora, spazio e file,
-  backup con punto di ripristino locale, sistema e monitoraggio processi.
-- Offline piu' affidabile: tutti i file della versione vengono salvati nella
-  cache del service worker; gli aggiornamenti aspettano il tuo consenso e non
-  toccano i dati.
-- Terminale: comando sysinfo corretto, df, ps e apertura anche delle app web.
+- Schede nella stessa finestra: piu' app in un'unica finestra, con scheda attiva,
+  pulsante +, Ctrl+T e Ctrl+W e menu per scegliere l'app. Apertura e chiusura
+  animate come su macOS, con riduzione verso l'icona nella barra e ritorno.
+- Barra delle app in basso ridisegnata: ingrandimento dinamico che segue il
+  puntatore, rimbalzo all'apertura, alone sull'app attiva, contatore di schede,
+  riflesso al tocco e suggerimenti flottanti.
+- Liquid Glass avanzato: tinta neutro/caldo/freddo, intensita' del riflesso,
+  riflesso che segue il mouse, granulosita', ombre e angoli regolabili,
+  barra del titolo compatta e finestre inattive.
+- Sfondo animato leggero, colori dello sfondo legati al tema, alto contrasto,
+  stile icone vetro/piatto/linea, cursore con accento.
+- Icone della scrivania trascinabili con ordine salvato.
+- Modalita' notte automatica (fascia oraria regolabile, predefinita 21-7),
+  movimento a 3 livelli e schermata di avvio personalizzata con logo e colore.
+- Restano tutte le funzioni della 2.0: Negozio con PWA e app web, app web
+  dentro Atelier, impostazioni complete, backup, offline affidabile e terminale.
 
 Note
 - Per installare l'app, il PC e il tablet devono usare un indirizzo sicuro:

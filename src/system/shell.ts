@@ -18,6 +18,7 @@ import {
   closeWindowByPid,
   focusExclusive,
   hasAppWindow,
+  initWindowShortcuts,
   initWindows,
   listWindows,
   openWindow,
@@ -121,6 +122,7 @@ export function initShell(): void {
   initSound();
   initTheme();
   initWindows();
+  initWindowShortcuts();
   setWindowHost({
     openApp,
     openFile: (path) => {

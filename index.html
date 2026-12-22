@@ -8,9 +8,17 @@
     <title>Atelier Linux</title>
   </head>
   <body>
-    <div id="boot" aria-live="polite"></div>
+    <div id="boot" aria-live="polite">
+      <div class="boot-inner">
+        <div id="boot-mark" class="boot-mark" aria-hidden="true">
+          <span class="boot-logo boot-logo-default"><svg class="ic" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.8 5 5 1.8-5 1.8-1.8 5-1.8-5-5-1.8 5-1.8z"/><path d="M18.5 16.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></span>
+        </div>
+        <div id="boot-name" class="boot-name">Atelier Linux</div>
+        <div class="boot-bar"></div>
+      </div>
+    </div>
     <div id="shell" hidden>
-      <div id="wallpaper" aria-hidden="true"></div>
+      <div id="wallpaper" aria-hidden="true"><div class="wp-live-glow"></div></div>
       <div id="desktop" aria-label="Scrivania"></div>
       <div id="windows"></div>
       <div id="taskbar"></div>

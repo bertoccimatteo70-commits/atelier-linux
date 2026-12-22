@@ -1,5 +1,4 @@
 export type NodeKind = 'file' | 'dir';
-
 export interface FsNode {
   path: string;
   kind: NodeKind;
@@ -7,14 +6,12 @@ export interface FsNode {
   updatedAt: number;
   readonly?: boolean;
 }
-
 export interface ProcessInfo {
   pid: number;
   appId: string;
   name: string;
   startedAt: number;
 }
-
 export type Theme = 'chiaro' | 'scuro' | 'automatico';
 export type Accent = 'ambra' | 'salvia' | 'indaco' | 'rosa' | 'personalizzato';
 export type WallpaperId = 'auto' | 'alba' | 'giorno' | 'tramonto' | 'notte' | 'custom';
@@ -25,6 +22,15 @@ export type DockSize = 'piccola' | 'media' | 'grande';
 export type WebOpenMode = 'finestra' | 'scheda';
 export type Locale = 'it-IT' | 'en-GB' | 'fr-FR' | 'de-DE';
 export type DateFormat = 'breve' | 'lungo' | 'iso';
+export type GlassTint = 'neutro' | 'caldo' | 'freddo';
+export type WindowShadow = 'morbide' | 'nette' | 'nessuna';
+export type Corners = 'squadrati' | 'medi' | 'morbidi';
+export type MotionLevel = 'tutto' | 'essenziale' | 'niente';
+export type IconStyle = 'vetro' | 'piatto' | 'linea';
+export type InactiveWindows = 'normale' | 'tenui' | 'piene';
+export type CursorStyle = 'predefinito' | 'accento';
+export type SplashLogo = 'predefinito' | 'monogramma' | 'nessuno';
+export type WallpaperMotion = 'fermo' | 'lento';
 
 export interface Settings {
   username: string;
@@ -41,12 +47,35 @@ export interface Settings {
   transparency: number;
   animations: boolean;
   performance: boolean;
-  /* Scrivania, dock e interfaccia */
+  glassTint: GlassTint;
+  glassReflect: number;
+  reflectFollow: boolean;
+  glassGrain: boolean;
+  shadows: WindowShadow;
+  /* Finestre, scrivania e dock */
   iconSize: IconSize;
   uiScale: UiScale;
   dockSize: DockSize;
   dockLabels: boolean;
   desktopIcons: boolean;
+  desktopOrder: string[];
+  corners: Corners;
+  compactTitle: boolean;
+  tabsInWindow: boolean;
+  inactiveWindows: InactiveWindows;
+  motionLevel: MotionLevel;
+  iconStyle: IconStyle;
+  dockMagnify: boolean;
+  cursorStyle: CursorStyle;
+  highContrast: boolean;
+  /* Sfondo e avvio */
+  wallpaperMotion: WallpaperMotion;
+  wallpaperThemeColors: boolean;
+  splashColor: string;
+  splashLogo: SplashLogo;
+  nightAuto: boolean;
+  nightStart: number;
+  nightEnd: number;
   /* Applicazioni web */
   webOpenMode: WebOpenMode;
   disabledApps: string[];
@@ -74,11 +103,33 @@ export const DEFAULT_SETTINGS: Settings = {
   transparency: 32,
   animations: true,
   performance: false,
+  glassTint: 'caldo',
+  glassReflect: 55,
+  reflectFollow: true,
+  glassGrain: false,
+  shadows: 'morbide',
   iconSize: 'media',
   uiScale: 'normale',
   dockSize: 'media',
   dockLabels: true,
   desktopIcons: true,
+  desktopOrder: [],
+  corners: 'morbidi',
+  compactTitle: false,
+  tabsInWindow: true,
+  inactiveWindows: 'normale',
+  motionLevel: 'tutto',
+  iconStyle: 'vetro',
+  dockMagnify: true,
+  cursorStyle: 'predefinito',
+  highContrast: false,
+  wallpaperMotion: 'fermo',
+  wallpaperThemeColors: true,
+  splashColor: '',
+  splashLogo: 'predefinito',
+  nightAuto: false,
+  nightStart: 21,
+  nightEnd: 7,
   webOpenMode: 'finestra',
   disabledApps: [],
   toasts: true,

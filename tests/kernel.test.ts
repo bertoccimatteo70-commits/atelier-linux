@@ -87,6 +87,71 @@ describe('impostazioni', () => {
     expect(ok.wallpaper).toBe('custom');
     expect(ok.wallpaperCustom).toBe('data:image/jpeg;base64,AAAA');
   });
+
+  it('gestisce i campi della 2.1 con valori validi e non validi', () => {
+    const base = sanitizeSettings(undefined);
+    expect(base.glassTint).toBe('caldo');
+    expect(base.glassReflect).toBe(55);
+    expect(base.motionLevel).toBe('tutto');
+    expect(base.corners).toBe('morbidi');
+    expect(base.nightStart).toBe(21);
+    expect(base.nightEnd).toBe(7);
+    expect(base.splashColor).toBe('');
+    const bad = sanitizeSettings({
+      glassTint: 'arcobaleno',
+      glassReflect: 900,
+      motionLevel: 'tantissimo',
+      corners: 'tondissimi',
+      shadows: 'x',
+      iconStyle: 'x',
+      cursorStyle: 'x',
+      inactiveWindows: 'x',
+      wallpaperMotion: 'x',
+      splashLogo: 'x',
+      splashColor: 'rosso',
+      nightStart: -5,
+      nightEnd: 99,
+      desktopOrder: ['note', 42, 'note', '', 'file', 7],
+      animations: false,
+    } as never);
+    expect(bad.glassTint).toBe('caldo');
+    expect(bad.glassReflect).toBe(100);
+    expect(bad.motionLevel).toBe('niente');
+    expect(bad.corners).toBe('morbidi');
+    expect(bad.shadows).toBe('morbide');
+    expect(bad.iconStyle).toBe('vetro');
+    expect(bad.cursorStyle).toBe('predefinito');
+    expect(bad.inactiveWindows).toBe('normale');
+    expect(bad.wallpaperMotion).toBe('fermo');
+    expect(bad.splashLogo).toBe('predefinito');
+    expect(bad.splashColor).toBe('');
+    expect(bad.nightStart).toBe(0);
+    expect(bad.nightEnd).toBe(23);
+    expect(bad.desktopOrder).toEqual(['note', 'file']);
+    const ok = sanitizeSettings({
+      glassTint: 'caldo',
+      glassReflect: 35,
+      corners: 'squadrati',
+      splashColor: '#A1b2C3',
+      nightStart: 22,
+      nightEnd: 6,
+      motionLevel: 'niente',
+      tabsInWindow: false,
+      reflectFollow: true,
+      glassGrain: true,
+    });
+    expect(ok.glassTint).toBe('caldo');
+    expect(ok.glassReflect).toBe(35);
+    expect(ok.corners).toBe('squadrati');
+    expect(ok.splashColor).toBe('#A1B2C3');
+    expect(ok.nightStart).toBe(22);
+    expect(ok.nightEnd).toBe(6);
+    expect(ok.motionLevel).toBe('niente');
+    expect(ok.animations).toBe(false);
+    expect(ok.tabsInWindow).toBe(false);
+    expect(ok.reflectFollow).toBe(true);
+    expect(ok.glassGrain).toBe(true);
+  });
 });
 
 describe('errori', () => {
@@ -132,8 +197,8 @@ describe('backup: forma dei dati', () => {
 });
 
 describe('versione', () => {
-  it('è la 2.0 per sistema e kernel', () => {
-    expect(SYSTEM_VERSION).toBe('2.0');
-    expect(KERNEL_VERSION).toBe('2.0');
+  it('è la 2.1 per sistema e kernel', () => {
+    expect(SYSTEM_VERSION).toBe('2.1');
+    expect(KERNEL_VERSION).toBe('2.1');
   });
 });

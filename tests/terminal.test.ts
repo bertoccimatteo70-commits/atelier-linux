@@ -64,7 +64,7 @@ describe('comandi del terminale', () => {
     expect((await runCommand(['echo', 'a', 'b'], '', h)).out).toBe('a b\n');
     expect((await runCommand(['pwd'], '', h)).out).toBe('/home/utente\n');
     expect((await runCommand(['whoami'], '', h)).out).toBe('utente\n');
-    expect((await runCommand(['uname'], '', h)).out).toContain('Atelier Linux 2.0');
+    expect((await runCommand(['uname'], '', h)).out).toContain('Atelier Linux 2.1');
     expect((await runCommand(['sconosciuto'], '', h)).err).toContain('Comando non trovato');
     expect((await runCommand([], '', h)).out).toBe('');
   });
@@ -118,10 +118,10 @@ describe('comandi del terminale', () => {
   it('ps, kill, sysinfo, df e date', async () => {
     const h = hooks();
     const about = kernel.system.about();
-    expect(about.version).toBe('2.0');
+    expect(about.version).toBe('2.1');
     expect((await runCommand(['ps'], '', h)).out).toContain('COMANDO');
     const sysinfo = await runCommand(['sysinfo'], '', h);
-    expect(sysinfo.out).toContain('Atelier Linux 2.0');
+    expect(sysinfo.out).toContain('Atelier Linux 2.1');
     expect(sysinfo.out).toMatch(/Attività:\s+\d+h \d+m \d+s/);
     const df = await runCommand(['df'], '', h);
     expect(df.out).toContain('File:');

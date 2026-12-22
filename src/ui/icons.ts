@@ -150,12 +150,26 @@ function webGlyph(name: string): string {
   return (single || 'W').slice(0, 2).toUpperCase();
 }
 
+export function currentIconStyle(): 'vetro' | 'piatto' | 'linea' {
+  const value = typeof document !== 'undefined' ? document.documentElement.dataset.iconStyle : 'vetro';
+  return value === 'piatto' || value === 'linea' ? value : 'vetro';
+}
+
 export function webAppIcon(name: string, category: string, size = 32): string {
   const [c1, c2] = CATEGORY_GRADIENTS[category] ?? CATEGORY_GRADIENTS['App web']!;
-  const gid = `gw-${category.replace(/[^a-z]/gi, '')}-${webGlyph(name)}`;
+  const style = currentIconStyle();
+  const gid = `gw-${category.replace(/[^a-z]/gi, '')}-${webGlyph(name)}-${style}`;
   const glyph = webGlyph(name);
   const fontSize = glyph.length > 1 ? 17 : 21;
-  return `<svg class="app-svg" width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect x="2" y="2" width="44" height="44" rx="13" fill="url(#${gid})"/><path d="M5 16c5-7 13-10 22-9 8 .8 13 4 16 9v8C39 14 29 8.5 16 10 10.5 10.6 7 12.5 5 16z" fill="#fff" opacity=".14"/><rect x="2.75" y="2.75" width="42.5" height="42.5" rx="12.3" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.3"/><text x="24" y="25" text-anchor="middle" dominant-baseline="central" font-family="Manrope, system-ui, sans-serif" font-size="${fontSize}" font-weight="800" fill="#fff" letter-spacing="${glyph.length > 1 ? '-0.5' : '0'}">${glyph}</text></svg>`;
+  const text = (fill: string): string =>
+    `<text x="24" y="25" text-anchor="middle" dominant-baseline="central" font-family="Manrope, system-ui, sans-serif" font-size="${fontSize}" font-weight="800" fill="${fill}" letter-spacing="${glyph.length > 1 ? '-0.5' : '0'}">${glyph}</text>`;
+  if (style === 'piatto') {
+    return `<svg class="app-svg" width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="12" fill="${c1}"/><rect x="2.75" y="2.75" width="42.5" height="42.5" rx="11.4" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.2"/>${text('#fff')}</svg>`;
+  }
+  if (style === 'linea') {
+    return `<svg class="app-svg" width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="13" fill="${c1}" fill-opacity=".13"/><rect x="3.2" y="3.2" width="41.6" height="41.6" rx="12" fill="none" stroke="${c1}" stroke-width="2.4"/>${text(c1)}</svg>`;
+  }
+  return `<svg class="app-svg" width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect x="2" y="2" width="44" height="44" rx="13" fill="url(#${gid})"/><path d="M5 16c5-7 13-10 22-9 8 .8 13 4 16 9v8C39 14 29 8.5 16 10 10.5 10.6 7 12.5 5 16z" fill="#fff" opacity=".14"/><rect x="2.75" y="2.75" width="42.5" height="42.5" rx="12.3" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.3"/>${text('#fff')}</svg>`;
 }
 
 const dynamicIcons = new Map<string, (size: number) => string>();
@@ -182,6 +196,14 @@ export function appIcon(name: string, size = 32): string {
     if (render) return render(size);
     return webAppIcon(name, 'App web', size);
   }
-  const gid = `g-${name}`;
-  return `<svg class="app-svg" width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${meta.bg}"/><stop offset="1" stop-color="${meta.bg2}"/></linearGradient></defs><rect x="2" y="2" width="44" height="44" rx="13" fill="url(#${gid})"/><path d="M5 16c5-7 13-10 22-9 8 .8 13 4 16 9v8C39 14 29 8.5 16 10 10.5 10.6 7 12.5 5 16z" fill="#fff" opacity=".16"/><rect x="2.75" y="2.75" width="42.5" height="42.5" rx="12.3" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.3"/><g fill="none" stroke="${meta.fg}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${meta.body}</g></svg>`;
+  const style = currentIconStyle();
+  const gid = `g-${name}-${style}`;
+  const glyph = `<g fill="none" stroke="${style === 'vetro' ? meta.fg : style === 'piatto' ? '#fff' : meta.bg}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${meta.body}</g>`;
+  if (style === 'piatto') {
+    return `<svg class="app-svg" width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="12" fill="${meta.bg}"/><rect x="2.75" y="2.75" width="42.5" height="42.5" rx="11.4" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.2"/>${glyph}</svg>`;
+  }
+  if (style === 'linea') {
+    return `<svg class="app-svg" width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="13" fill="${meta.bg}" fill-opacity=".13"/><rect x="3.2" y="3.2" width="41.6" height="41.6" rx="12" fill="none" stroke="${meta.bg}" stroke-width="2.4"/>${glyph}</svg>`;
+  }
+  return `<svg class="app-svg" width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${meta.bg}"/><stop offset="1" stop-color="${meta.bg2}"/></linearGradient></defs><rect x="2" y="2" width="44" height="44" rx="13" fill="url(#${gid})"/><path d="M5 16c5-7 13-10 22-9 8 .8 13 4 16 9v8C39 14 29 8.5 16 10 10.5 10.6 7 12.5 5 16z" fill="#fff" opacity=".16"/><rect x="2.75" y="2.75" width="42.5" height="42.5" rx="12.3" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.3"/>${glyph}</svg>`;
 }

@@ -11,7 +11,7 @@ import {
   SYSTEM_VERSION,
 } from './version';
 
-export const BENVENUTO_NOTE = `Benvenuto in Atelier Linux 2.0.
+export const BENVENUTO_NOTE = `Benvenuto in Atelier Linux 2.1.
 
 Questa è una nota. La trovi qui, in File e dal terminale.
 Scrivi quanto vuoi: si salva da solo, anche senza rete.`;
@@ -21,8 +21,9 @@ export const GUIDE_TEXT = `Guida di Atelier Linux
 ## Benvenuto
 Atelier Linux è una distro che vive nel browser. I file, le note, le app installate e le impostazioni restano salvati in questo browser, anche dopo la chiusura. Non è un vero kernel Linux: è un sistema completo che gira nella scheda, con dati persistenti.
 
-## Finestre e scorciatoie
-Trascina una finestra dalla barra del titolo. Portala ai bordi dello schermo per agganciarla a metà o a tutto schermo. Usa i pulsanti in alto a destra per ridurre, ingrandire o chiudere. Le finestre aperte compaiono nella barra in basso: tocca un'icona per passare da una all'altra. Ctrl+K (o Cmd+K) apre il menu di avvio con la ricerca.
+## Finestre, schede e scorciatoie
+Trascina una finestra dalla barra del titolo. Portala ai bordi dello schermo per agganciarla a metà o a tutto schermo: compare un'anteprima con l'etichetta della zona. Usa i pulsanti in alto a destra per aggiungere una scheda, ridurre, ingrandire o chiudere. Riducendo una finestra, questa vola verso l'icona nella barra in basso; toccando l'icona torna su con un'animazione.
+Le schede permettono di tenere più app nella stessa finestra: premi + oppure Ctrl+T per aggiungerne una, Ctrl+W per chiudere quella attiva, e clicca una scheda per passare da un'app all'altra. Le finestre aperte compaiono nella barra in basso: tocca un'icona per passare da una all'altra. Ctrl+K (o Cmd+K) apre il menu di avvio con la ricerca.
 
 ## Tablet
 Sul tablet un'applicazione alla volta riempie lo schermo. La striscia in alto ha orologio, stato e il pulsante per tornare alla schermata iniziale. Il dock in basso ha icone grandi. Tieni premuto per aprire il menu contestuale. Scorri verso l'alto dal bordo inferiore per vedere le app recenti.
@@ -32,10 +33,10 @@ Il Negozio elenca app web e giochi gratuiti. Una PWA è un sito con un manifest 
 Quando apri un'app web, Atelier prova a mostrarla dentro una finestra. Alcuni siti bloccano l'apertura dentro altre pagine: in quel caso usa "Apri in scheda". In Impostazioni > PWA e app web scegli se aprire le app web dentro Atelier o in una scheda del browser. Il browser non permette di installare una PWA di un altro sito al posto suo: l'installazione in Atelier aggiunge l'app al sistema, mentre per installare la PWA come app autonoma serve il pulsante del browser.
 
 ## Aspetto e vetro
-In Impostazioni > Aspetto scegli tema chiaro, scuro o automatico, il colore d'accento, anche personalizzato, e lo sfondo, anche con una tua immagine. Il pannello Liquid Glass regola trasparenza e sfocatura del vetro, animazioni e modalità prestazioni. Con la modalità prestazioni il vetro diventa quasi solido e le animazioni si fermano: è pensata per tablet e dispositivi meno potenti.
+In Impostazioni > Aspetto scegli tema chiaro, scuro o automatico, il colore d'accento, anche personalizzato, e lo sfondo, anche con una tua immagine. Puoi attivare il movimento lento dello sfondo, legare i colori dello sfondo al tema, accendere la modalità notte automatica con la fascia oraria che preferisci (predefinita 21–7) e lo sfondo ad alto contrasto. Il pannello Liquid Glass regola tinta del vetro, sfocatura, trasparenza, intensità del riflesso, riflesso che segue il mouse e granulosità. Nella sezione Finestre scegli angoli, ombre, barra del titolo compatta, schede nella stessa finestra e aspetto delle finestre inattive. C'è anche l'anteprima dal vivo e puoi scegliere stile icone, movimento a 3 livelli (tutto, essenziale, niente), cursore con accento e la schermata di avvio personalizzata con logo e colore, con il pulsante Prova. Con la modalità prestazioni il vetro diventa quasi solido e le animazioni si fermano: è pensata per tablet e dispositivi meno potenti.
 
 ## Scrivania, dock e interfaccia
-In Impostazioni > Scrivania e dock puoi mostrare o nascondere le icone sulla scrivania, cambiare la dimensione del dock e mostrare i nomi delle app aperte. In Aspetto regoli anche la dimensione delle icone e quella dell'interfaccia.
+In Impostazioni > Scrivania e dock puoi mostrare o nascondere le icone sulla scrivania, cambiare la dimensione del dock, mostrare i nomi delle app aperte e attivare l'ingrandimento dinamico delle icone. Sulla scrivania trascina un'icona per cambiarne l'ordine: la disposizione resta salvata, e il pulsante Riordina la rimette come prima. La barra in basso anima le icone: si ingrandiscono seguendo il puntatore, rimbalzano quando apri un'app e mostrano un alone luminoso su quella attiva. In Aspetto regoli anche la dimensione delle icone e quella dell'interfaccia.
 
 ## File e copie
 File mostra l'albero: Home, Documenti, Note e Sistema (sola lettura). In Impostazioni > Backup e ripristino esporti una copia di file, note, impostazioni e app installate, la importi su un altro browser o crei un punto di ripristino locale. Prima di importare o azzerare, Atelier salva da sola una copia locale dell'ultimo stato.

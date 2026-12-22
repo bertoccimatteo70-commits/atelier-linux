@@ -37,7 +37,7 @@ export function initDesktop(): void {
   let lastKey = '';
   const keyOf = (): string => {
     const s = kernel.settings.get();
-    return JSON.stringify([s.desktopIcons, s.disabledApps]);
+    return JSON.stringify([s.desktopIcons, s.disabledApps, s.iconStyle]);
   };
   lastKey = keyOf();
   kernel.settings.subscribe(() => {
@@ -62,14 +62,24 @@ export function renderDesktopHome(): void {
     renderTabletHome(desk, apps);
     return;
   }
-  if (!kernel.settings.get().desktopIcons) return;
+  const settings = kernel.settings.get();
+  if (!settings.desktopIcons) return;
+  const order = settings.desktopOrder;
+  const rank = (id: string): number => {
+    const at = order.indexOf(id);
+    return at < 0 ? 999 : at;
+  };
+  const sortedApps = apps
+    .map((app, i) => ({ app, i }))
+    .sort((a, b) => rank(a.app.id) - rank(b.app.id) || a.i - b.i)
+    .map((x) => x.app);
 
   const wrap = h('div', {
     class: 'desk-icons',
     role: 'list',
     'aria-label': 'Applicazioni sulla scrivania',
   });
-  for (const app of apps) {
+  for (const app of sortedApps) {
     const badge =
       app.kind === 'web'
         ? h('span', { class: `desk-badge${app.pwa ? ' pwa' : ''}` }, app.pwa ? 'PWA' : 'WEB')
@@ -108,6 +118,91 @@ export function renderDesktopHome(): void {
     wrap.appendChild(btn);
   }
   desk.appendChild(wrap);
+  installIconDrag(wrap);
+}
+
+/** Trascina le icone per cambiarne l'ordine; la disposizione viene salvata nelle impostazioni. */
+function installIconDrag(wrap: HTMLElement): void {
+  let suppressClick = false;
+  wrap.addEventListener(
+    'click',
+    (event) => {
+      if (!suppressClick) return;
+      event.preventDefault();
+      event.stopPropagation();
+    },
+    true,
+  );
+  wrap.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    const btn = (event.target as HTMLElement).closest<HTMLElement>('.desk-app');
+    if (!btn || !wrap.contains(btn)) return;
+    const pointerId = event.pointerId;
+    const startX = event.clientX;
+    const startY = event.clientY;
+    let dragging = false;
+    let ghost: HTMLElement | null = null;
+    let changed = false;
+    const originalOrder = [...wrap.querySelectorAll<HTMLElement>('.desk-app')].map(
+      (b) => b.dataset.appId ?? '',
+    );
+
+    const moveGhost = (x: number, y: number): void => {
+      if (!ghost) return;
+      ghost.style.left = `${x}px`;
+      ghost.style.top = `${y}px`;
+    };
+    const onMove = (ev: PointerEvent): void => {
+      if (ev.pointerId !== pointerId) return;
+      if (!dragging) {
+        if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < 8) return;
+        dragging = true;
+        suppressClick = true;
+        const rect = btn.getBoundingClientRect();
+        ghost = btn.cloneNode(true) as HTMLElement;
+        ghost.classList.add('desk-ghost');
+        ghost.style.width = `${rect.width}px`;
+        ghost.style.height = `${rect.height}px`;
+        document.body.appendChild(ghost);
+        btn.classList.add('dragging');
+        wrap.classList.add('is-dragging');
+      }
+      ev.preventDefault();
+      moveGhost(ev.clientX, ev.clientY);
+      const under = document.elementFromPoint(ev.clientX, ev.clientY)?.closest<HTMLElement>('.desk-app');
+      if (under && under !== btn && wrap.contains(under)) {
+        const rect = under.getBoundingClientRect();
+        const after = ev.clientX > rect.left + rect.width / 2 || ev.clientY > rect.top + rect.height / 2;
+        if (after) under.after(btn);
+        else under.before(btn);
+        changed = true;
+      }
+    };
+    const finish = (ev: PointerEvent): void => {
+      if (ev.pointerId !== pointerId) return;
+      window.removeEventListener('pointermove', onMove, true);
+      window.removeEventListener('pointerup', finish, true);
+      window.removeEventListener('pointercancel', finish, true);
+      ghost?.remove();
+      ghost = null;
+      btn.classList.remove('dragging');
+      wrap.classList.remove('is-dragging');
+      if (dragging) {
+        window.setTimeout(() => {
+          suppressClick = false;
+        }, 80);
+      }
+      const nextOrder = [...wrap.querySelectorAll<HTMLElement>('.desk-app')].map(
+        (b) => b.dataset.appId ?? '',
+      );
+      if (changed && nextOrder.join('|') !== originalOrder.join('|')) {
+        void kernel.settings.update({ desktopOrder: nextOrder }).catch(() => undefined);
+      }
+    };
+    window.addEventListener('pointermove', onMove, true);
+    window.addEventListener('pointerup', finish, true);
+    window.addEventListener('pointercancel', finish, true);
+  });
 }
 
 function renderTabletHome(desk: HTMLElement, apps: ReturnType<typeof listAvailableApps>): void {
