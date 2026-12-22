@@ -14,30 +14,32 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
+      - name: Test automatici
+        run: npm test
       - run: npm run build
       - name: Prepara i file di installazione
         run: node .github/make-install.mjs
       - name: Crea gli archivi
         run: |
           cd pkg
-          zip -qr ../atelier-linux-1.1-pwa.zip .
+          zip -qr ../atelier-linux-2.0-pwa.zip .
           cd ..
-          git archive --format=zip -o atelier-linux-1.1-source.zip HEAD
-      - name: Pubblica la release 1.1
+          git archive --format=zip -o atelier-linux-2.0-source.zip HEAD
+      - name: Pubblica la release 2.0
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view v1.1.0 >/dev/null 2>&1 || gh release create v1.1.0 --target main --title "Atelier Linux 1.1" --latest --notes "Atelier Linux 1.1
+          gh release view v2.0.0 >/dev/null 2>&1 || gh release create v2.0.0 --target main --title "Atelier Linux 2.0" --latest --notes "Atelier Linux 2.0
 
           Novità:
-          - Negozio: app web e giochi gratuiti da aprire con un tocco.
-          - Pannello Sistema con processi attivi e spazio usato.
-          - Terminale: nuovi comandi sysinfo e df.
-          - Ctrl+K apre il menu di avvio con la ricerca.
-          - Guida al primo avvio in 3 passi.
-          - Avviso quando c'è una nuova versione.
+          - Negozio: installa e disinstalla PWA, app web e giochi. Le app installate compaiono in Start, nella ricerca, sulla scrivania e nel dock, con icona e finestra proprie.
+          - App web dentro Atelier: si aprono in una finestra del sistema quando il sito lo consente, con il pulsante Apri in scheda sempre pronto. Badge PWA o Sito web.
+          - Liquid Glass: vetro, blur, riflessi, bordi luminosi e animazioni fluide, regolabili o disattivabili, con modalità prestazioni.
+          - Impostazioni complete: temi chiaro/scuro/automatico, colori anche personalizzati, sfondi anche personalizzati, dimensioni icone e interfaccia, scrivania e dock, applicazioni, PWA e app predefinite, notifiche e permessi, lingua di date e ora, spazio e file, backup e ripristino con punto locale, sistema e monitoraggio processi.
+          - Affidabilità: service worker con cache completa di tutti gli asset, aggiornamenti senza perdita di dati, test automatici per kernel, filesystem, terminale, backup e app web, gestione errori migliorata.
+          - Compatibilità con desktop, tablet Android e schermi piccoli.
 
           Installazione più semplice (PC e tablet): https://bertoccimatteo70-commits.github.io/atelier-linux/"
-          gh release upload v1.1.0 atelier-linux-1.1-pwa.zip atelier-linux-1.1-source.zip --clobber
-          gh release edit v1.1.0 --latest
+          gh release upload v2.0.0 atelier-linux-2.0-pwa.zip atelier-linux-2.0-source.zip --clobber
+          gh release edit v2.0.0 --latest

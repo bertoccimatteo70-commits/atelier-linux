@@ -5,9 +5,13 @@ on:
     branches: [main]
     paths:
       - 'src/**'
+      - 'tests/**'
       - 'index.html'
       - 'package.json'
+      - 'package-lock.json'
       - 'vite.config.ts'
+      - 'vitest.config.ts'
+      - 'tsconfig.json'
       - '.github/make-install.mjs'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
@@ -32,7 +36,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
+      - name: Test automatici
+        run: npm test
       - run: npm run build
       - run: node .github/make-install.mjs
       - uses: actions/configure-pages@v5
