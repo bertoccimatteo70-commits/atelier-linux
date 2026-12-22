@@ -1,0 +1,46 @@
+/* Invito di installazione */
+.install-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--taskbar-h) + 14px);
+  transform: translateX(-50%);
+  z-index: 110;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 24px);
+  padding: 8px 8px 8px 14px;
+  border-radius: 999px;
+  background: var(--glass);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-2);
+  animation: pop-in var(--dur-2) var(--ease);
+}
+
+.install-ic {
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  flex: none;
+}
+
+.install-text {
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.install-go {
+  height: 34px;
+  border-radius: 999px;
+  flex: none;
+}
+
+.install-x {
+  color: var(--muted);
+  flex: none;
+}

@@ -2,6 +2,7 @@ import './ui/fonts';
 import './ui/styles/tokens.css';
 import './ui/styles/base.css';
 import './ui/styles/components.css';
+import './ui/styles/install.css';
 import './ui/styles/shell.css';
 import './ui/styles/windows.css';
 import './ui/styles/tablet.css';
@@ -13,6 +14,7 @@ import './ui/styles/games.css';
 import './ui/styles/motion.css';
 import { kernel } from './kernel';
 import { errorText } from './kernel/errors';
+import { initInstall } from './system/install';
 import { initShell } from './system/shell';
 
 async function start(): Promise<void> {
@@ -21,6 +23,7 @@ async function start(): Promise<void> {
   try {
     await kernel.boot();
     initShell();
+    initInstall();
     boot?.remove();
   } catch (error) {
     console.error(error);
