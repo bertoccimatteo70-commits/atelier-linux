@@ -1,0 +1,29 @@
+name: Sync archive
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scarica archivio
+        run: |
+          set -euo pipefail
+          page=$(curl -sL 'https://tmpfiles.org/w4AQ4yewKfAl/atelier-21-sync.tar.gz')
+          url=$(printf '%s' "$page" | grep -oE 'https://tmpfiles[.]org/dl/[^"]+' | head -1)
+          echo "URL: $url"
+          curl -sL "$url" -o /tmp/sync.tar.gz
+          file /tmp/sync.tar.gz
+          tar -xzf /tmp/sync.tar.gz -C .
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then echo 'Nessuna modifica'; else git commit -m 'Atelier Linux 2.1: schede animate, barra dinamica e vetro avanzato' && git push; fi
