@@ -23,23 +23,27 @@ jobs:
       - name: Crea gli archivi
         run: |
           cd pkg
-          zip -qr ../atelier-linux-2.0-pwa.zip .
+          zip -qr ../atelier-linux-2.1-pwa.zip .
           cd ..
-          git archive --format=zip -o atelier-linux-2.0-source.zip HEAD
-      - name: Pubblica la release 2.0
+          git archive --format=zip -o atelier-linux-2.1-source.zip HEAD
+      - name: Pubblica la release 2.1
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view v2.0.0 >/dev/null 2>&1 || gh release create v2.0.0 --target main --title "Atelier Linux 2.0" --latest --notes "Atelier Linux 2.0
+          gh release view v2.1.0 >/dev/null 2>&1 || gh release create v2.1.0 --target main --title "Atelier Linux 2.1" --latest --notes "Atelier Linux 2.1
 
           Novità:
-          - Negozio: installa e disinstalla PWA, app web e giochi. Le app installate compaiono in Start, nella ricerca, sulla scrivania e nel dock, con icona e finestra proprie.
-          - App web dentro Atelier: si aprono in una finestra del sistema quando il sito lo consente, con il pulsante Apri in scheda sempre pronto. Badge PWA o Sito web.
-          - Liquid Glass: vetro, blur, riflessi, bordi luminosi e animazioni fluide, regolabili o disattivabili, con modalità prestazioni.
-          - Impostazioni complete: temi chiaro/scuro/automatico, colori anche personalizzati, sfondi anche personalizzati, dimensioni icone e interfaccia, scrivania e dock, applicazioni, PWA e app predefinite, notifiche e permessi, lingua di date e ora, spazio e file, backup e ripristino con punto locale, sistema e monitoraggio processi.
-          - Affidabilità: service worker con cache completa di tutti gli asset, aggiornamenti senza perdita di dati, test automatici per kernel, filesystem, terminale, backup e app web, gestione errori migliorata.
-          - Compatibilità con desktop, tablet Android e schermi piccoli.
+          - Schede nella stessa finestra: più app in un'unica finestra, con scheda attiva, pulsante +, Ctrl+T e Ctrl+W e menu per scegliere l'app. Apertura e chiusura animate come su macOS.
+          - Finestre animate: apertura con rimbalzo, chiusura in dissolvenza, riduzione verso l'icona nella barra e ripristino dall'icona, aggancio ai bordi con anteprima e etichetta.
+          - Barra delle app in basso ridisegnata: ingrandimento dinamico delle icone che segue il puntatore, rimbalzo all'apertura, alone luminoso sulle app attive, riflesso al tocco, contatore di schede, suggerimenti flottanti.
+          - Liquid Glass avanzato: tinta del vetro (neutro, caldo, freddo), intensità del riflesso, riflesso che segue il mouse, granulosità, ombre morbide/nette/nessuna, angoli squadrati/medi/morbidi.
+          - Finestre: barra del titolo compatta, finestre inattive normali/tenui/piene, schede attivabili o no.
+          - Sfondo animato leggero, colori dello sfondo legati al tema, sfondo ad alto contrasto.
+          - Scrivania: icone trascinabili per cambiare l'ordine, disposizione salvata; stile icone vetro, piatto o linea; cursore del sistema con accento.
+          - Modalità notte automatica (fascia oraria 21–7 regolabile), movimento a 3 livelli (tutto, essenziale, niente).
+          - Schermata di avvio personalizzata: logo predefinito, monogramma o nessuno, colore a scelta e pulsante di prova.
+          - Menu contestuali ridisegnati, anteprima dal vivo in Aspetto, correzioni e nuovi test automatici.
 
           Installazione più semplice (PC e tablet): https://bertoccimatteo70-commits.github.io/atelier-linux/"
-          gh release upload v2.0.0 atelier-linux-2.0-pwa.zip atelier-linux-2.0-source.zip --clobber
-          gh release edit v2.0.0 --latest
+          gh release upload v2.1.0 atelier-linux-2.1-pwa.zip atelier-linux-2.1-source.zip --clobber
+          gh release edit v2.1.0 --latest
