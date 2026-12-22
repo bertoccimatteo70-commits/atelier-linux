@@ -1,6 +1,15 @@
-# Atelier Linux 1.0
+# Atelier Linux 1.1
 
-Una distro Linux che gira nel browser: kernel, 7 app, temi, dati persistenti e copie esportabili.
+Una distro Linux che gira nel browser: kernel, 8 app, Negozio, temi, dati persistenti e copie esportabili.
+
+## Novità della 1.1
+
+- **Negozio**: app web e giochi gratuiti da aprire con un tocco, con ricerca e categorie.
+- **Sistema più visibile**: processi attivi e spazio usato in Impostazioni > Informazioni.
+- **Terminale**: nuovi comandi `sysinfo` e `df`.
+- **Scorciatoia**: `Ctrl+K` apre il menu di avvio con la ricerca.
+- **Guida al primo avvio** in 3 passi.
+- **Aggiornamento**: avviso «Nuova versione disponibile» con pulsante Aggiorna.
 
 ## Installazione su PC (Chrome o Edge)
 
@@ -15,9 +24,9 @@ Una distro Linux che gira nel browser: kernel, 7 app, temi, dati persistenti e c
 
 ## File dalla release
 
-Dalla release **Atelier Linux 1.0**:
+Dalla release **Atelier Linux 1.1**:
 
-- `atelier-linux-1.0-pwa.zip`: i file da installare (per chi preferisce un server locale).
-- `atelier-linux-1.0-source.zip`: codice sorgente completo.
+- `atelier-linux-1.1-pwa.zip`: i file da installare (per chi preferisce un server locale).
+- `atelier-linux-1.1-source.zip`: codice sorgente completo.
 
 Dopo la prima apertura l'app funziona senza rete e i dati restano nel browser.

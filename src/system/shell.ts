@@ -5,7 +5,7 @@ import { initDesktop } from './desktop';
 import { formatTime } from './format';
 import { notify } from './notifications';
 import { initSound } from './sound';
-import { closeStartMenu, initStartMenu, isStartMenuOpen } from './startMenu';
+import { closeStartMenu, initStartMenu, isStartMenuOpen, toggleStartMenu } from './startMenu';
 import { applyMode, initTablet, isTabletActive } from './tablet';
 import { initTaskbar } from './taskbar';
 import { initTheme } from './theme';
@@ -95,6 +95,16 @@ export function initShell(): void {
   });
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && isStartMenuOpen()) closeStartMenu();
+    if (
+      (event.ctrlKey || event.metaKey) &&
+      !event.altKey &&
+      !event.shiftKey &&
+      event.key.toLowerCase() === 'k' &&
+      !document.querySelector('.dialog-wrap')
+    ) {
+      event.preventDefault();
+      toggleStartMenu();
+    }
   });
 
   window.setInterval(() => {

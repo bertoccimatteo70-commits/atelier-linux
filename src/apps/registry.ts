@@ -5,6 +5,7 @@ import { gamesApp } from './games';
 import { googleApp } from './google';
 import { noteApp } from './note';
 import { settingsApp } from './settings';
+import { storeApp } from './store';
 import { terminalApp } from './terminal';
 
 export const APP_LIST: AppDefinition[] = [
@@ -15,6 +16,7 @@ export const APP_LIST: AppDefinition[] = [
   clockApp,
   gamesApp,
   terminalApp,
+  storeApp,
 ];
 
 export const APPS: Record<AppId, AppDefinition> = {
@@ -25,4 +27,5 @@ export const APPS: Record<AppId, AppDefinition> = {
   orologio: clockApp,
   giochi: gamesApp,
   terminale: terminalApp,
+  negozio: storeApp,
 };

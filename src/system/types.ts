@@ -7,7 +7,8 @@ export type AppId =
   | 'google'
   | 'orologio'
   | 'giochi'
-  | 'terminale';
+  | 'terminale'
+  | 'negozio';
 
 export interface OpenArgs {
   file?: string;

@@ -11,11 +11,14 @@ import './ui/styles/settings.css';
 import './ui/styles/google.css';
 import './ui/styles/clock.css';
 import './ui/styles/games.css';
+import './ui/styles/store.css';
 import './ui/styles/motion.css';
 import { kernel } from './kernel';
 import { errorText } from './kernel/errors';
 import { initInstall } from './system/install';
+import { initOnboarding } from './system/onboarding';
 import { initShell } from './system/shell';
+import { initUpdates } from './system/updates';
 
 async function start(): Promise<void> {
   const boot = document.getElementById('boot');
@@ -24,7 +27,9 @@ async function start(): Promise<void> {
     await kernel.boot();
     initShell();
     initInstall();
+    initUpdates();
     boot?.remove();
+    void initOnboarding();
   } catch (error) {
     console.error(error);
     if (boot) {
