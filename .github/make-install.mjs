@@ -157,7 +157,6 @@ function icon(size, maskable) {
     const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));
     return Math.hypot(px - (ax + dx * t), py - (ay + dy * t));
   };
-  const g = (v, x, y) => (x - 0.5) * glyphScale + 0.5 <= v[0] ? 0 : 0;
   const glyphPoints = [
     [0.29, 0.71, 0.5, 0.27],
     [0.5, 0.27, 0.71, 0.71],

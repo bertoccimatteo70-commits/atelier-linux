@@ -1,11 +1,6 @@
 name: Release assets
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/release-assets.yml'
-      - '.github/make-install.mjs'
   workflow_dispatch:
 
 permissions:
@@ -33,5 +28,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api --method POST -H "Content-Type: application/zip" --input atelier-linux-1.0-pwa.zip "https://uploads.github.com/repos/${{ github.repository }}/releases/492587664/assets?name=atelier-linux-1.0-pwa.zip"
-          gh api --method POST -H "Content-Type: application/zip" --input atelier-linux-1.0-source.zip "https://uploads.github.com/repos/${{ github.repository }}/releases/492587664/assets?name=atelier-linux-1.0-source.zip"
+          gh api --method POST -H "Content-Type: application/zip" --input atelier-linux-1.0-pwa.zip "https://uploads.github.com/repos/${{ github.repository }}/releases/492587664/assets?name=atelier-linux-1.0-pwa.zip" || true
+          gh api --method POST -H "Content-Type: application/zip" --input atelier-linux-1.0-source.zip "https://uploads.github.com/repos/${{ github.repository }}/releases/492587664/assets?name=atelier-linux-1.0-source.zip" || true
