@@ -1,0 +1,249 @@
+.win {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  min-width: 280px;
+  min-height: 200px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-win);
+  box-shadow: 0 2px 6px rgba(30, 20, 10, 0.08), 0 22px 54px rgba(30, 20, 10, 0.22);
+  overflow: hidden;
+  pointer-events: auto;
+  animation: win-in var(--dur-2) var(--ease);
+}
+
+@keyframes win-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes win-out {
+  to {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+}
+
+.win.closing {
+  animation: win-out 140ms var(--ease) forwards;
+  pointer-events: none;
+}
+
+.win.minimized {
+  display: none;
+}
+
+.win.is-active {
+  box-shadow: 0 4px 12px rgba(30, 20, 10, 0.14), 0 36px 86px rgba(30, 20, 10, 0.32);
+  border-color: var(--line-strong);
+}
+
+:root[data-theme='scuro'] .win {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4), 0 22px 54px rgba(0, 0, 0, 0.55);
+}
+
+:root[data-theme='scuro'] .win.is-active {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5), 0 36px 90px rgba(0, 0, 0, 0.72);
+}
+
+.win.maximized {
+  left: 0 !important;
+  top: 0 !important;
+  width: 100% !important;
+  height: calc(100dvh - var(--taskbar-h)) !important;
+  border-radius: 0;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.win.snap-left {
+  left: 0 !important;
+  top: 0 !important;
+  width: 50% !important;
+  height: calc(100dvh - var(--taskbar-h)) !important;
+}
+
+.win.snap-right {
+  left: 50% !important;
+  top: 0 !important;
+  width: 50% !important;
+  height: calc(100dvh - var(--taskbar-h)) !important;
+}
+
+.win-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  height: 42px;
+  padding: 0 4px 0 12px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  touch-action: none;
+  cursor: default;
+}
+
+.win-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  pointer-events: none;
+}
+
+.win-ic {
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.win-name {
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.win-btns {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.win-btn {
+  width: 38px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--muted);
+  transition:
+    background var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease);
+}
+
+.win-btn:hover {
+  background: var(--panel-3);
+  color: var(--text);
+}
+
+.win-btn.win-close:hover {
+  background: #c4362f;
+  color: #fff;
+}
+
+.win-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.win-body > * {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Resize handles */
+.win-rz {
+  position: absolute;
+  z-index: 5;
+  touch-action: none;
+}
+
+.rz-n {
+  top: -3px;
+  left: 10px;
+  right: 10px;
+  height: 7px;
+  cursor: ns-resize;
+}
+
+.rz-s {
+  bottom: -3px;
+  left: 10px;
+  right: 10px;
+  height: 7px;
+  cursor: ns-resize;
+}
+
+.rz-e {
+  right: -3px;
+  top: 10px;
+  bottom: 10px;
+  width: 7px;
+  cursor: ew-resize;
+}
+
+.rz-w {
+  left: -3px;
+  top: 10px;
+  bottom: 10px;
+  width: 7px;
+  cursor: ew-resize;
+}
+
+.rz-ne {
+  right: -4px;
+  top: -4px;
+  width: 14px;
+  height: 14px;
+  cursor: nesw-resize;
+}
+
+.rz-nw {
+  left: -4px;
+  top: -4px;
+  width: 14px;
+  height: 14px;
+  cursor: nwse-resize;
+}
+
+.rz-se {
+  right: -4px;
+  bottom: -4px;
+  width: 14px;
+  height: 14px;
+  cursor: nwse-resize;
+}
+
+.rz-sw {
+  left: -4px;
+  bottom: -4px;
+  width: 14px;
+  height: 14px;
+  cursor: nesw-resize;
+}
+
+.win.maximized .win-rz,
+.win.snap-left .win-rz,
+.win.snap-right .win-rz {
+  display: none;
+}
+
+.snap-preview {
+  position: absolute;
+  z-index: 1;
+  display: none;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border: 2px solid var(--accent);
+  pointer-events: none;
+  transition:
+    left 90ms var(--ease),
+    top 90ms var(--ease),
+    width 90ms var(--ease),
+    height 90ms var(--ease);
+}
