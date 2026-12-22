@@ -250,3 +250,268 @@ function mountClock(ctx: AppContext, _args?: OpenArgs): AppInstance {
     tick();
     clockTimer = window.setInterval(tick, 200);
   }
+
+  function renderTimer(): void {
+    const radius = 96;
+    const circ = 2 * Math.PI * radius;
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 220 220');
+    svg.setAttribute('class', 'timer-svg');
+    svg.setAttribute('aria-hidden', 'true');
+    const track = document.createElementNS(NS, 'circle');
+    track.setAttribute('cx', '110');
+    track.setAttribute('cy', '110');
+    track.setAttribute('r', String(radius));
+    track.setAttribute('class', 'timer-track');
+    svg.appendChild(track);
+    const prog = document.createElementNS(NS, 'circle');
+    prog.setAttribute('cx', '110');
+    prog.setAttribute('cy', '110');
+    prog.setAttribute('r', String(radius));
+    prog.setAttribute('class', 'timer-prog');
+    prog.style.strokeDasharray = String(circ);
+    svg.appendChild(prog);
+
+    const shown = timerRunning ? Math.max(0, timerEnd - Date.now()) : timerRemaining;
+    const timeEl = h('div', { class: 'timer-time' }, fmtTimer(shown));
+    const ring = h('div', { class: 'timer-ring' }, svg, timeEl);
+    timerUi = { timeEl, prog, circ, wrap: ring };
+    const frac = timerTotal > 0 ? Math.max(0, Math.min(1, shown / timerTotal)) : 0;
+    prog.style.strokeDashoffset = String(circ * (1 - frac));
+
+    const wrap = h('div', { class: 'timer-wrap' }, ring);
+    if (timerFinished) wrap.appendChild(h('p', { class: 'timer-note done' }, 'Tempo scaduto.'));
+    else if (timerRunning) wrap.appendChild(h('p', { class: 'timer-note' }, 'Il timer sta scorrendo.'));
+    else if (timerRemaining < timerTotal && timerRemaining > 0) {
+      wrap.appendChild(h('p', { class: 'timer-note' }, 'In pausa.'));
+    }
+
+    const controls = h('div', { class: 'timer-controls' });
+    if (timerRunning) {
+      controls.appendChild(
+        h(
+          'button',
+          { class: 'btn', type: 'button', onclick: () => pauseTimer() },
+          h('span', { html: icon('pause', 16) }),
+          'Pausa',
+        ),
+      );
+      controls.appendChild(
+        h(
+          'button',
+          { class: 'btn', type: 'button', onclick: () => resetTimer() },
+          h('span', { html: icon('reset', 16) }),
+          'Azzera',
+        ),
+      );
+    } else if (timerRemaining > 0 && timerRemaining < timerTotal) {
+      controls.appendChild(
+        h(
+          'button',
+          { class: 'btn primary', type: 'button', onclick: () => startTimer() },
+          h('span', { html: icon('play', 16) }),
+          'Riprendi',
+        ),
+      );
+      controls.appendChild(
+        h(
+          'button',
+          { class: 'btn', type: 'button', onclick: () => resetTimer() },
+          h('span', { html: icon('reset', 16) }),
+          'Azzera',
+        ),
+      );
+    } else {
+      controls.appendChild(
+        h(
+          'button',
+          {
+            class: 'btn primary',
+            type: 'button',
+            disabled: timerRemaining <= 0,
+            onclick: () => startTimer(),
+          },
+          h('span', { html: icon('play', 16) }),
+          'Avvia',
+        ),
+      );
+      controls.appendChild(
+        h(
+          'button',
+          {
+            class: 'btn',
+            type: 'button',
+            disabled: timerRemaining === timerTotal && timerRemaining > 0,
+            onclick: () => resetTimer(),
+          },
+          h('span', { html: icon('reset', 16) }),
+          'Azzera',
+        ),
+      );
+    }
+    wrap.appendChild(controls);
+
+    const presets = h('div', { class: 'timer-presets', role: 'group', 'aria-label': 'Scelte rapide' });
+    for (const min of [1, 5, 10, 25]) {
+      presets.appendChild(
+        h(
+          'button',
+          {
+            class: `timer-preset${timerTotal === min * 60000 ? ' active' : ''}`,
+            type: 'button',
+            onclick: () => setPreset(min),
+          },
+          `${min} min`,
+        ),
+      );
+    }
+    const minInput = h('input', {
+      class: 'input timer-num',
+      type: 'number',
+      min: '0',
+      max: '180',
+      value: String(Math.floor(timerTotal / 60000)),
+      'aria-label': 'Minuti',
+    });
+    const secInput = h('input', {
+      class: 'input timer-num',
+      type: 'number',
+      min: '0',
+      max: '59',
+      value: String(Math.floor((timerTotal % 60000) / 1000)),
+      'aria-label': 'Secondi',
+    });
+    const custom = h(
+      'div',
+      { class: 'timer-custom' },
+      h('label', { class: 'timer-custom-field' }, h('span', {}, 'Min'), minInput),
+      h('label', { class: 'timer-custom-field' }, h('span', {}, 'Sec'), secInput),
+      h(
+        'button',
+        {
+          class: 'btn',
+          type: 'button',
+          onclick: () => {
+            const m = Math.max(0, Math.min(180, Math.floor(Number(minInput.value) || 0)));
+            const sc = Math.max(0, Math.min(59, Math.floor(Number(secInput.value) || 0)));
+            const totalMs = (m * 60 + sc) * 1000;
+            if (totalMs <= 0) return;
+            stopTimerTicker();
+            timerRunning = false;
+            timerFinished = false;
+            timerTotal = totalMs;
+            timerRemaining = totalMs;
+            renderTab();
+          },
+        },
+        'Imposta',
+      ),
+    );
+
+    body.append(
+      wrap,
+      h('div', { class: 'timer-extra' }, presets, custom),
+    );
+    if (timerRunning) updateTimerUi();
+  }
+
+  function renderCrono(): void {
+    const timeEl = h('div', { class: 'sw-time' }, fmtStopwatch(swNow()));
+    const controls = h('div', { class: 'sw-controls' });
+    controls.append(
+      h(
+        'button',
+        {
+          class: 'btn',
+          type: 'button',
+          disabled: !swRunning,
+          onclick: () => {
+            if (!swRunning) return;
+            swLaps.push(swNow());
+            renderTab();
+          },
+        },
+        'Giro',
+      ),
+      h(
+        'button',
+        {
+          class: `btn ${swRunning ? '' : 'primary'}`,
+          type: 'button',
+          onclick: () => {
+            if (swRunning) {
+              swElapsed = swNow();
+              swRunning = false;
+            } else {
+              swStart = Date.now();
+              swRunning = true;
+            }
+            renderTab();
+          },
+        },
+        h('span', { html: icon(swRunning ? 'pause' : 'play', 16) }),
+        swRunning ? 'Pausa' : swElapsed > 0 ? 'Riprendi' : 'Avvia',
+      ),
+      h(
+        'button',
+        {
+          class: 'btn',
+          type: 'button',
+          disabled: !swRunning && swElapsed === 0 && swLaps.length === 0,
+          onclick: () => {
+            swRunning = false;
+            swElapsed = 0;
+            swLaps = [];
+            renderTab();
+          },
+        },
+        h('span', { html: icon('reset', 16) }),
+        'Azzera',
+      ),
+    );
+
+    const lapsBox = h('div', { class: 'sw-laps', 'aria-label': 'Giri' });
+    if (!swLaps.length) {
+      lapsBox.appendChild(h('p', { class: 'sw-laps-empty' }, 'Premi “Giro” mentre il cronometro corre per segnare un tempo.'));
+    } else {
+      for (let i = swLaps.length - 1; i >= 0; i -= 1) {
+        const total = swLaps[i]!;
+        const prev = i > 0 ? swLaps[i - 1]! : 0;
+        lapsBox.appendChild(
+          h(
+            'div',
+            { class: 'sw-lap' },
+            h('span', { class: 'sw-lap-n' }, `Giro ${i + 1}`),
+            h('span', { class: 'sw-lap-part' }, fmtStopwatch(total - prev)),
+            h('span', { class: 'sw-lap-total' }, fmtStopwatch(total)),
+          ),
+        );
+      }
+    }
+
+    body.append(h('div', { class: 'sw-wrap' }, timeEl, controls, lapsBox));
+    if (swRunning) swStartTicker();
+  }
+
+  renderTab();
+
+  return {
+    onReopen() {
+      renderTab();
+    },
+    destroy() {
+      clearViewTimers();
+      stopTimerTicker();
+    },
+  };
+}
+
+export const clockApp: AppDefinition = {
+  id: 'orologio',
+  name: 'Orologio',
+  description: 'Ora, timer e cronometro.',
+  icon: 'orologio',
+  size: { w: 560, h: 600 },
+  min: { w: 400, h: 460 },
+  mount: mountClock,
+};
