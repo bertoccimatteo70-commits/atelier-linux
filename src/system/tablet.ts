@@ -36,8 +36,11 @@ export function isTabletActive(): boolean {
 }
 
 export function initTablet(): void {
-  window.addEventListener('resize', () => applyMode());
-  window.addEventListener('orientationchange', () => window.setTimeout(() => applyMode(), 150));
+  const onViewportChange = (): void => {
+    if (resolveTablet(kernel.settings.get().mode) !== tablet) applyMode();
+  };
+  window.addEventListener('resize', onViewportChange);
+  window.addEventListener('orientationchange', () => window.setTimeout(onViewportChange, 150));
   subscribeWindows(() => {
     if (tablet) {
       renderStrip();

@@ -4,7 +4,7 @@ import type { FsNode } from '../../kernel/types';
 import { HOME_DIR } from '../../kernel/version';
 import type { AppContext, AppDefinition, AppInstance, OpenArgs } from '../../system/types';
 import { h, clear } from '../../ui/dom';
-import { APP_LIST } from '../registry';
+import { listAvailableApps } from '../registry';
 import { COMMAND_NAMES, runCommand, type CmdHooks, type CmdResult } from './commands';
 import { parseLine } from './parser';
 
@@ -90,7 +90,7 @@ function mountTerminal(ctx: AppContext, _args?: OpenArgs): AppInstance {
     openApp: (id) => ctx.openApp(id),
     openFile: (path) => ctx.openFile(path),
     clearScreen: () => clear(out),
-    listApps: () => APP_LIST.map((a) => ({ id: a.id, name: a.name })),
+    listApps: () => listAvailableApps().map((a) => ({ id: a.id, name: a.name })),
   };
 
   async function execute(raw: string): Promise<void> {

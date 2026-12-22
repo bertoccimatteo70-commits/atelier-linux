@@ -1,7 +1,7 @@
 export const SYSTEM_NAME = 'Atelier Linux';
-export const SYSTEM_VERSION = '1.1';
+export const SYSTEM_VERSION = '2.0';
 export const KERNEL_NAME = 'atelier-kernel';
-export const KERNEL_VERSION = '1.1';
+export const KERNEL_VERSION = '2.0';
 export const RELEASE = '2026.12';
 export const HOSTNAME = 'atelier';
 

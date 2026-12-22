@@ -1,8 +1,8 @@
-/* Invito di installazione */
+/* Invito di installazione e aggiornamento */
 .install-bar {
   position: fixed;
   left: 50%;
-  bottom: calc(var(--taskbar-h) + 14px);
+  bottom: calc(var(--taskbar-h) + 2px);
   transform: translateX(-50%);
   z-index: 110;
   display: flex;
@@ -11,12 +11,12 @@
   max-width: calc(100vw - 24px);
   padding: 8px 8px 8px 14px;
   border-radius: 999px;
-  background: var(--glass);
-  backdrop-filter: blur(22px) saturate(1.4);
-  -webkit-backdrop-filter: blur(22px) saturate(1.4);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-2);
-  animation: pop-in var(--dur-2) var(--ease);
+  background: var(--glass-sheen), var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-hi), var(--shadow-2);
+  animation: pop-in var(--dur-2) var(--spring);
 }
 
 .install-ic {
@@ -45,20 +45,25 @@
   flex: none;
 }
 
+.update-bar .install-ic {
+  color: var(--ok);
+}
+
 /* Guida al primo avvio */
 .guide-dialog {
-  width: min(460px, calc(100vw - 32px));
+  width: min(500px, calc(100vw - 32px));
 }
 
 .guide-mark {
-  width: 48px;
-  height: 48px;
+  width: 50px;
+  height: 50px;
   display: grid;
   place-items: center;
-  border-radius: 14px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  margin-bottom: 4px;
+  border-radius: 15px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 84%, #fff 16%), var(--accent));
+  color: var(--accent-contrast);
+  margin-bottom: 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 18px color-mix(in srgb, var(--accent) 32%, transparent);
 }
 
 .guide-lead {
@@ -68,7 +73,7 @@
 .guide-steps {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
   margin-top: 14px;
 }
 
@@ -77,8 +82,8 @@
   align-items: flex-start;
   gap: 12px;
   padding: 11px 13px;
-  border-radius: 12px;
-  background: var(--panel-2);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
   border: 1px solid var(--line);
 }
 
@@ -89,8 +94,8 @@
   display: grid;
   place-items: center;
   border-radius: 999px;
-  background: var(--accent);
-  color: var(--accent-contrast);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
   font-size: 13px;
   font-weight: 800;
 }
@@ -107,5 +112,9 @@
 .guide-step-main strong {
   color: var(--text);
   font-size: 13.5px;
-  font-weight: 700;
+  font-weight: 800;
+}
+
+.guide-dialog .dialog-actions .btn {
+  min-width: 110px;
 }

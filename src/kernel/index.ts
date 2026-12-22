@@ -92,6 +92,10 @@ export const kernel = {
   exportAll: backup.exportAll,
   importAll: backup.importAll,
   resetAll: backup.resetAll,
+  createLocalSnapshot: backup.createLocalSnapshot,
+  getLocalSnapshot: backup.getLocalSnapshot,
+  restoreLocalSnapshot: backup.restoreLocalSnapshot,
+  deleteLocalSnapshot: backup.deleteLocalSnapshot,
 };
 
 export type Kernel = typeof kernel;

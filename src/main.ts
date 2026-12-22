@@ -12,6 +12,8 @@ import './ui/styles/google.css';
 import './ui/styles/clock.css';
 import './ui/styles/games.css';
 import './ui/styles/store.css';
+import './ui/styles/webapp.css';
+import './ui/styles/glass.css';
 import './ui/styles/motion.css';
 import { kernel } from './kernel';
 import { errorText } from './kernel/errors';
@@ -19,12 +21,14 @@ import { initInstall } from './system/install';
 import { initOnboarding } from './system/onboarding';
 import { initShell } from './system/shell';
 import { initUpdates } from './system/updates';
+import { loadInstalledApps } from './system/webapps';
 
 async function start(): Promise<void> {
   const boot = document.getElementById('boot');
   if (boot) boot.textContent = 'Atelier Linux';
   try {
     await kernel.boot();
+    await loadInstalledApps();
     initShell();
     initInstall();
     initUpdates();

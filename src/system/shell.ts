@@ -1,8 +1,10 @@
-import { APPS } from '../apps/registry';
+import { getApp, isAppEnabled } from '../apps/registry';
+import { openExternalUrl } from '../apps/webapp';
 import { kernel } from '../kernel';
 import { errorText } from '../kernel/errors';
 import { initDesktop } from './desktop';
-import { formatTime } from './format';
+import { initErrorHandling } from './errors';
+import { formatDateShort, formatTime } from './format';
 import { notify } from './notifications';
 import { initSound } from './sound';
 import { closeStartMenu, initStartMenu, isStartMenuOpen, toggleStartMenu } from './startMenu';
@@ -10,7 +12,9 @@ import { applyMode, initTablet, isTabletActive } from './tablet';
 import { initTaskbar } from './taskbar';
 import { initTheme } from './theme';
 import type { AppId, NotifyOptions, OpenArgs } from './types';
+import { subscribeWebApps } from './webapps';
 import {
+  closeWindow,
   closeWindowByPid,
   focusExclusive,
   hasAppWindow,
@@ -26,7 +30,7 @@ function shellNotify(opts: NotifyOptions): void {
 }
 
 export function openApp(appId: AppId, args?: OpenArgs): void {
-  const def = APPS[appId];
+  const def = getApp(appId);
   if (!def) {
     shellNotify({
       title: 'Applicazione non trovata',
@@ -34,6 +38,43 @@ export function openApp(appId: AppId, args?: OpenArgs): void {
       tone: 'error',
       icon: 'warning',
     });
+    return;
+  }
+  if (!isAppEnabled(appId)) {
+    shellNotify({
+      title: `${def.name} è disattivata`,
+      body: 'Puoi riattivarla da Impostazioni › Applicazioni.',
+      tone: 'error',
+      icon: 'warning',
+      action: {
+        label: 'Riattiva',
+        run: () => {
+          const disabled = kernel.settings.get().disabledApps.filter((id) => id !== appId);
+          void kernel.settings
+            .update({ disabledApps: disabled })
+            .then(() => openApp(appId, args))
+            .catch((error: unknown) => {
+              shellNotify({
+                title: 'Non riesco a riattivare l’app',
+                body: errorText(error),
+                tone: 'error',
+                icon: 'warning',
+              });
+            });
+        },
+      },
+    });
+    return;
+  }
+  if (def.kind === 'web' && def.url && kernel.settings.get().webOpenMode === 'scheda') {
+    if (!openExternalUrl(def.url)) {
+      shellNotify({
+        title: 'Scheda bloccata',
+        body: 'Il browser ha bloccato la nuova scheda. Consentile e riprova.',
+        tone: 'error',
+        icon: 'warning',
+      });
+    }
     return;
   }
   if (hasAppWindow(appId)) {
@@ -65,10 +106,17 @@ export async function openFile(path: string): Promise<void> {
   }
 }
 
+function closeUnavailableWindows(): void {
+  for (const w of listWindows()) {
+    if (!getApp(w.appId) || !isAppEnabled(w.appId)) closeWindow(w.id);
+  }
+}
+
 export function initShell(): void {
   const shellEl = document.getElementById('shell');
   if (!shellEl) return;
   shellEl.hidden = false;
+  initErrorHandling();
 
   initSound();
   initTheme();
@@ -86,7 +134,20 @@ export function initShell(): void {
   initTaskbar();
   initStartMenu();
   initTablet();
-  kernel.settings.subscribe(() => applyMode());
+  let lastMode = kernel.settings.get().mode;
+  let lastDisabled = JSON.stringify(kernel.settings.get().disabledApps);
+  kernel.settings.subscribe((settings) => {
+    if (settings.mode !== lastMode) {
+      lastMode = settings.mode;
+      applyMode();
+    }
+    const disabled = JSON.stringify(settings.disabledApps);
+    if (disabled !== lastDisabled) {
+      lastDisabled = disabled;
+      closeUnavailableWindows();
+    }
+  });
+  subscribeWebApps(() => closeUnavailableWindows());
 
   document.addEventListener('contextmenu', (event) => {
     const target = event.target as HTMLElement;
@@ -108,9 +169,14 @@ export function initShell(): void {
   });
 
   window.setInterval(() => {
-    const text = formatTime();
+    const now = new Date();
+    const text = formatTime(now);
     document.querySelectorAll<HTMLElement>('[data-live-time]').forEach((el) => {
       el.textContent = text;
     });
-  }, 5000);
+    const dateText = formatDateShort(now);
+    document.querySelectorAll<HTMLElement>('[data-live-date]').forEach((el) => {
+      el.textContent = dateText;
+    });
+  }, 1000);
 }

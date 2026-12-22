@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -5,6 +6,9 @@ import zlib from 'node:zlib';
 const root = process.cwd();
 const dist = path.join(root, 'dist');
 const pkg = path.join(root, 'pkg');
+const pkgJson = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+const version = String(pkgJson.version);
+const shortVersion = version.replace(/\.0$/, '');
 
 fs.rmSync(pkg, { recursive: true, force: true });
 fs.mkdirSync(pkg, { recursive: true });
@@ -14,16 +18,18 @@ const manifest = {
   name: 'Atelier Linux',
   short_name: 'Atelier',
   description:
-    'Una distro Linux che gira nel browser: kernel, 8 app, Negozio, temi, dati persistenti e copie esportabili.',
+    `Atelier Linux ${shortVersion}: distro nel browser con kernel, Negozio, PWA, vetro Liquid Glass, impostazioni complete e dati persistenti.`,
   lang: 'it',
+  dir: 'ltr',
   id: './',
   start_url: './',
   scope: './',
   display: 'standalone',
   display_override: ['window-controls-overlay', 'standalone'],
   orientation: 'any',
-  background_color: '#F6F2EC',
-  theme_color: '#F6F2EC',
+  background_color: '#F5F0E8',
+  theme_color: '#F5F0E8',
+  categories: ['productivity', 'utilities', 'entertainment'],
   icons: [
     { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
     { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
@@ -32,61 +38,7 @@ const manifest = {
 };
 fs.writeFileSync(path.join(pkg, 'manifest.webmanifest'), JSON.stringify(manifest, null, 2) + '\n');
 
-const sw = `const CACHE = 'atelier-linux-1.1';
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(['./', './index.html'])));
-});
-
-self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches
-      .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
-  const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
-
-  if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put('./index.html', copy));
-          return res;
-        })
-        .catch(() => caches.match('./index.html'))
-    );
-    return;
-  }
-
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req).then((res) => {
-        if (res.ok && url.pathname.includes('/assets/')) {
-          const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put(req, copy));
-        }
-        return res;
-      });
-    })
-  );
-});
-`;
-fs.writeFileSync(path.join(pkg, 'sw.js'), sw);
-
-const leggimi = `Atelier Linux 1.1 - installazione da PC e da tablet Android
+const leggimi = `Atelier Linux ${shortVersion} - installazione da PC e da tablet Android
 
 Questi file sono la versione installabile a mano. L'app funziona senza rete
 dopo la prima apertura: i dati restano nel browser.
@@ -112,32 +64,43 @@ con Chrome o Edge e premi il pulsante "Installa".
    - Menu (tre puntini), poi "Installa app" o "Aggiungi a schermata Home".
    - L'icona "Atelier" compare nella schermata Home e si apre a tutto schermo.
 
-Novita' della versione 1.1
-- Negozio: app web e giochi gratuiti da aprire con un tocco.
-- Pannello Sistema con processi e spazio usato.
-- Terminale: nuovi comandi sysinfo e df.
-- Ctrl+K apre il menu di avvio con la ricerca.
-- Guida al primo avvio in 3 passi.
-- Avviso quando c'e' una nuova versione.
+Novita' della versione ${shortVersion}
+- Negozio: installa e disinstalla PWA, app web e giochi. Le app installate
+  compaiono in Start, nella ricerca, sulla scrivania e nel dock, con icona e
+  finestra proprie.
+- App web dentro Atelier: si aprono in una finestra del sistema quando il sito
+  lo consente, con il pulsante "Apri in scheda" sempre pronto.
+- PWA o sito web: il badge distingue le PWA dai siti web normali.
+- Liquid Glass: vetro, blur, riflessi e animazioni regolabili o disattivabili,
+  con modalita' prestazioni per tablet e dispositivi meno potenti.
+- Impostazioni complete: temi chiaro/scuro/automatico, colori anche
+  personalizzati, sfondi anche con una tua foto, dimensioni, scrivania e dock,
+  applicazioni, PWA, notifiche e permessi, lingua di date e ora, spazio e file,
+  backup con punto di ripristino locale, sistema e monitoraggio processi.
+- Offline piu' affidabile: tutti i file della versione vengono salvati nella
+  cache del service worker; gli aggiornamenti aspettano il tuo consenso e non
+  toccano i dati.
+- Terminale: comando sysinfo corretto, df, ps e apertura anche delle app web.
 
 Note
 - Per installare l'app, il PC e il tablet devono usare un indirizzo sicuro:
   localhost oppure https.
 - Per il PC non serve la rete: basta un server locale.
-- I tuoi documenti si salvano dal menu Impostazioni, con "Copia di sicurezza".
+- I tuoi documenti si salvano da Impostazioni > Backup e ripristino.
+- Una PWA di un altro sito non puo' essere installata al posto del browser:
+  Atelier la aggiunge al sistema e la apre in una finestra quando il sito lo
+  permette.
 `;
 fs.writeFileSync(path.join(pkg, 'LEGGIMI.txt'), leggimi);
 
 const index = path.join(pkg, 'index.html');
 let html = fs.readFileSync(index, 'utf8');
-html = html.replace(
-  '</head>',
-  '    <link rel="manifest" href="./manifest.webmanifest" />\n    <link rel="apple-touch-icon" href="./icon-192.png" />\n  </head>',
-);
-html = html.replace(
-  '</body>',
-  "    <script>\n      if ('serviceWorker' in navigator) {\n        window.addEventListener('load', function () {\n          navigator.serviceWorker.register('./sw.js').catch(function () {});\n        });\n      }\n    </script>\n  </body>",
-);
+if (!html.includes('manifest.webmanifest')) {
+  html = html.replace(
+    '</head>',
+    '    <link rel="manifest" href="./manifest.webmanifest" />\n    <link rel="apple-touch-icon" href="./icon-192.png" />\n    <meta name="mobile-web-app-capable" content="yes" />\n    <meta name="apple-mobile-web-app-capable" content="yes" />\n    <meta name="apple-mobile-web-app-status-bar-style" content="default" />\n  </head>',
+  );
+}
 fs.writeFileSync(index, html);
 
 function crc32(buf) {
@@ -193,9 +156,14 @@ function icon(size, maskable) {
       d = Math.min(d, Math.hypot(gu - 0.5, gv - 0.63) - 0.055);
       const stroke = 0.048;
       const glyphA = Math.max(0, Math.min(1, (stroke - d) * size + 0.5));
-      const r = Math.round(0xc0 + (0xff - 0xc0) * glyphA);
-      const gr = Math.round(0x56 + (0xff - 0x56) * glyphA);
-      const b = Math.round(0x21 + (0xff - 0x21) * glyphA);
+      // Sfumatura diagonale calda, in tono con il vetro di Atelier.
+      const sheen = Math.max(0, Math.min(1, 0.5 + (v - 0.5) * 0.45 - (u - 0.5) * 0.12));
+      const baseR = Math.round(0xb7 + (0xea - 0xb7) * sheen);
+      const baseG = Math.round(0x49 + (0x8a - 0x49) * sheen);
+      const baseB = Math.round(0x1b + (0x3f - 0x1b) * sheen);
+      const r = Math.round(baseR + (0xff - baseR) * glyphA);
+      const gr = Math.round(baseG + (0xff - baseG) * glyphA);
+      const b = Math.round(baseB + (0xff - baseB) * glyphA);
       const o = y * (size * 4 + 1) + 1 + x * 4;
       raw[o] = r;
       raw[o + 1] = gr;
@@ -219,3 +187,117 @@ function icon(size, maskable) {
 fs.writeFileSync(path.join(pkg, 'icon-192.png'), icon(192, false));
 fs.writeFileSync(path.join(pkg, 'icon-512.png'), icon(512, false));
 fs.writeFileSync(path.join(pkg, 'icon-maskable-512.png'), icon(512, true));
+
+/* Elenco completo degli asset da salvare in cache per l'offline. */
+function walk(dir, acc = []) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) walk(full, acc);
+    else acc.push(full);
+  }
+  return acc;
+}
+
+const files = walk(pkg)
+  .filter((file) => path.basename(file) !== 'sw.js')
+  .map((file) => path.relative(pkg, file).split(path.sep).join('/'))
+  .sort();
+const precache = ['./', ...files.map((f) => (f === 'index.html' ? './index.html' : `./${f}`))];
+const uniquePrecache = [...new Set(precache)];
+
+const hash = crypto.createHash('sha256');
+for (const rel of uniquePrecache) {
+  if (rel === './') continue;
+  const file = path.join(pkg, rel.slice(2));
+  hash.update(rel);
+  hash.update(fs.readFileSync(file));
+}
+const cacheName = `atelier-linux-${version}-${hash.digest('hex').slice(0, 8)}`;
+
+const sw = `/* Atelier Linux ${version} - service worker generato dalla build */
+const VERSION = '${version}';
+const CACHE = '${cacheName}';
+const PRECACHE = ${JSON.stringify(uniquePrecache, null, 2)};
+const scopeUrl = (p) => new URL(p, self.registration.scope).href;
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE).then((cache) => cache.addAll(PRECACHE.map(scopeUrl)))
+  );
+});
+
+self.addEventListener('message', (event) => {
+  const data = event.data || {};
+  if (data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (data.type === 'GET_VERSION' && event.source) {
+    event.source.postMessage({ type: 'VERSION', version: VERSION, cache: CACHE });
+  }
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((k) => k.startsWith('atelier-linux-') && k !== CACHE)
+            .map((k) => caches.delete(k))
+        )
+      )
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  const scopePath = new URL('./', self.registration.scope).pathname;
+  if (!url.pathname.startsWith(scopePath)) return;
+
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(CACHE);
+        try {
+          const res = await fetch(req);
+          if (res && res.ok) {
+            cache.put(scopeUrl('./index.html'), res.clone());
+          }
+          return res;
+        } catch (error) {
+          const cached =
+            (await cache.match(scopeUrl('./index.html'))) || (await cache.match(scopeUrl('./')));
+          if (cached) return cached;
+          return new Response('Atelier Linux non è disponibile senza rete.', {
+            status: 503,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+          });
+        }
+      })()
+    );
+    return;
+  }
+
+  event.respondWith(
+    (async () => {
+      const cache = await caches.open(CACHE);
+      const cached = await cache.match(req, { ignoreSearch: true });
+      if (cached) return cached;
+      try {
+        const res = await fetch(req);
+        if (res && res.ok && res.type === 'basic') {
+          cache.put(req, res.clone());
+        }
+        return res;
+      } catch (error) {
+        return new Response('', { status: 504, statusText: 'Offline' });
+      }
+    })()
+  );
+});
+`;
+fs.writeFileSync(path.join(pkg, 'sw.js'), sw);
+console.log(`pkg pronto: ${uniquePrecache.length} file in cache (${cacheName})`);

@@ -10,11 +10,29 @@ function host(): HTMLElement {
   return el;
 }
 
+function browserNotify(opts: NotifyOptions): void {
+  try {
+    if (typeof Notification === 'undefined') return;
+    if (Notification.permission !== 'granted') return;
+    if (!document.hidden) return;
+    const n = new Notification(opts.title, { body: opts.body ?? '', tag: 'atelier-linux' });
+    n.onclick = () => {
+      window.focus();
+      opts.action?.run();
+      n.close();
+    };
+  } catch {
+    /* notifiche del browser non disponibili */
+  }
+}
+
 export function notify(opts: NotifyOptions): void {
-  const timeout = opts.timeout ?? 4500;
   const settings = kernel.settings.get();
   if (opts.sound) playAlarm();
   else if (settings.sounds) playNotify();
+  if (settings.browserNotifications) browserNotify(opts);
+  if (!settings.toasts && opts.tone !== 'error') return;
+  const timeout = opts.timeout ?? 4500;
 
   let gone = false;
   let timer: number | null = null;

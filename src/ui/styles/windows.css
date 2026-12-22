@@ -4,20 +4,20 @@
   flex-direction: column;
   min-width: 280px;
   min-height: 200px;
-  background: var(--panel);
+  background: transparent;
   color: var(--text);
-  border: 1px solid var(--line);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-win);
-  box-shadow: 0 2px 6px rgba(30, 20, 10, 0.08), 0 22px 54px rgba(30, 20, 10, 0.22);
+  box-shadow: var(--shadow-2), var(--glass-hi);
   overflow: hidden;
   pointer-events: auto;
-  animation: win-in var(--dur-2) var(--ease);
+  animation: win-in var(--dur-2) var(--spring);
 }
 
 @keyframes win-in {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.98);
+    transform: translateY(14px) scale(0.96);
   }
   to {
     opacity: 1;
@@ -28,7 +28,7 @@
 @keyframes win-out {
   to {
     opacity: 0;
-    transform: scale(0.97) translateY(6px);
+    transform: scale(0.965) translateY(8px);
   }
 }
 
@@ -42,16 +42,8 @@
 }
 
 .win.is-active {
-  box-shadow: 0 4px 12px rgba(30, 20, 10, 0.14), 0 36px 86px rgba(30, 20, 10, 0.32);
-  border-color: var(--line-strong);
-}
-
-:root[data-theme='scuro'] .win {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4), 0 22px 54px rgba(0, 0, 0, 0.55);
-}
-
-:root[data-theme='scuro'] .win.is-active {
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5), 0 36px 90px rgba(0, 0, 0, 0.72);
+  box-shadow: var(--shadow-3), var(--glass-hi);
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--glass-border));
 }
 
 .win.maximized {
@@ -59,10 +51,10 @@
   top: 0 !important;
   width: 100% !important;
   height: calc(100dvh - var(--taskbar-h)) !important;
-  border-radius: 0;
+  border-radius: 0 0 20px 20px;
+  border-top: 0;
   border-left: 0;
   border-right: 0;
-  border-bottom: 0;
 }
 
 .win.snap-left {
@@ -70,6 +62,9 @@
   top: 0 !important;
   width: 50% !important;
   height: calc(100dvh - var(--taskbar-h)) !important;
+  border-radius: 0 0 18px 0;
+  border-top: 0;
+  border-left: 0;
 }
 
 .win.snap-right {
@@ -77,6 +72,9 @@
   top: 0 !important;
   width: 50% !important;
   height: calc(100dvh - var(--taskbar-h)) !important;
+  border-radius: 0 0 0 18px;
+  border-top: 0;
+  border-right: 0;
 }
 
 .win-bar {
@@ -84,9 +82,11 @@
   align-items: center;
   justify-content: space-between;
   flex: none;
-  height: 42px;
-  padding: 0 4px 0 12px;
-  background: var(--panel);
+  height: 44px;
+  padding: 0 6px 0 12px;
+  background: var(--glass-sheen), var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
   border-bottom: 1px solid var(--line);
   touch-action: none;
   cursor: default;
@@ -104,11 +104,13 @@
   display: grid;
   place-items: center;
   flex: none;
+  filter: drop-shadow(0 2px 4px rgba(20, 10, 2, 0.18));
 }
 
 .win-name {
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: -0.005em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -122,10 +124,10 @@
 
 .win-btn {
   width: 38px;
-  height: 32px;
+  height: 30px;
   display: grid;
   place-items: center;
-  border-radius: 8px;
+  border-radius: 9px;
   color: var(--muted);
   transition:
     background var(--dur-1) var(--ease),
@@ -133,12 +135,12 @@
 }
 
 .win-btn:hover {
-  background: var(--panel-3);
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
   color: var(--text);
 }
 
 .win-btn.win-close:hover {
-  background: #c4362f;
+  background: linear-gradient(180deg, #e2514a, #c4362f);
   color: #fff;
 }
 
@@ -237,13 +239,19 @@
   position: absolute;
   z-index: 1;
   display: none;
-  border-radius: 10px;
-  background: var(--accent-soft);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
   border: 2px solid var(--accent);
+  box-shadow: var(--glass-hi), 0 20px 50px rgba(20, 10, 2, 0.25);
   pointer-events: none;
   transition:
     left 90ms var(--ease),
     top 90ms var(--ease),
     width 90ms var(--ease),
     height 90ms var(--ease);
+}
+
+/* Sotto il vetro, la finestra mostra il contenuto senza trasparenza */
+.win-body .app {
+  background: var(--win-bg);
 }

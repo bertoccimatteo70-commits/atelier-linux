@@ -1,3 +1,4 @@
+import { getSettings } from '../../kernel/settings';
 import { segmented } from '../../ui/components';
 import { clear, h } from '../../ui/dom';
 import { icon } from '../../ui/icons';
@@ -229,7 +230,14 @@ function mountClock(ctx: AppContext, _args?: OpenArgs): AppInstance {
     const hourHand = analog.querySelector('.hand-hour');
     const minHand = analog.querySelector('.hand-min');
     const secHand = analog.querySelector('.hand-sec');
-    const dateFmt = new Intl.DateTimeFormat('it-IT', {
+    let fmtKey = '';
+    let timeFmt = new Intl.DateTimeFormat('it-IT', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    });
+    let dateFmt = new Intl.DateTimeFormat('it-IT', {
       weekday: 'long',
       day: 'numeric',
       month: 'long',
@@ -237,7 +245,24 @@ function mountClock(ctx: AppContext, _args?: OpenArgs): AppInstance {
     });
     const tick = (): void => {
       const d = new Date();
-      timeEl.textContent = `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+      const cfg = getSettings();
+      const key = `${cfg.locale}|${cfg.clock24h}|${cfg.showSeconds}`;
+      if (key !== fmtKey) {
+        fmtKey = key;
+        timeFmt = new Intl.DateTimeFormat(cfg.locale, {
+          hour: '2-digit',
+          minute: '2-digit',
+          ...(cfg.showSeconds ? { second: '2-digit' } : {}),
+          hour12: !cfg.clock24h,
+        });
+        dateFmt = new Intl.DateTimeFormat(cfg.locale, {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+        });
+      }
+      timeEl.textContent = timeFmt.format(d);
       const ds = dateFmt.format(d);
       dateEl.textContent = ds.charAt(0).toUpperCase() + ds.slice(1);
       const hDeg = (d.getHours() % 12) * 30 + d.getMinutes() * 0.5 + d.getSeconds() * (0.5 / 60);

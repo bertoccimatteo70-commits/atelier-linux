@@ -24,7 +24,14 @@
 .dock-app,
 .menu-item,
 .timer-preset,
-.g-chip {
+.g-chip,
+.start-result,
+.set-row,
+.store-card,
+.wall-card,
+.accent-swatch,
+.hub-card,
+.win-card {
   transition:
     background var(--dur-1) var(--ease),
     border-color var(--dur-1) var(--ease),
@@ -33,33 +40,33 @@
     box-shadow var(--dur-1) var(--ease);
 }
 
-.wall-card,
-.accent-swatch,
-.hub-card,
-.win-card,
-.dialog {
-  transition:
-    border-color var(--dur-1) var(--ease),
-    transform var(--dur-1) var(--ease),
-    box-shadow var(--dur-1) var(--ease);
+.dock-app:hover {
+  transform: translateY(-3px);
+  background: color-mix(in srgb, var(--panel) 62%, transparent);
 }
 
-.hub-card:hover {
-  border-color: var(--line-strong);
+.dock-app:active {
+  transform: scale(0.92);
 }
 
-.tb-app:hover,
-.tb-start:hover,
-.tb-clock:hover,
-.tb-status:hover,
-.strip-home:hover,
-.dock-app:hover,
-.dock-recents:hover {
-  background: color-mix(in srgb, var(--panel-3) 80%, transparent);
+.tb-app:hover {
+  background: color-mix(in srgb, var(--panel) 62%, transparent);
 }
 
 .tb-app.active:hover {
-  background: var(--accent-soft);
+  background: color-mix(in srgb, var(--accent) 20%, var(--panel) 58%);
+}
+
+.tb-clock:hover,
+.tb-status:hover,
+.tb-start:hover,
+.strip-home:hover,
+.dock-recents:hover {
+  background: color-mix(in srgb, var(--panel) 62%, transparent);
+}
+
+.tb-start.open:hover {
+  background: color-mix(in srgb, var(--accent) 24%, var(--panel));
 }
 
 .note-title::selection,
@@ -94,5 +101,24 @@
   .lanterna-beam pulse,
   .beam-glow {
     animation: none !important;
+  }
+}
+
+:root[data-motion='off'] .dock-app:hover,
+:root[data-motion='off'] .btn:hover,
+:root[data-motion='off'] .wall-card:hover,
+:root[data-motion='off'] .store-card:hover,
+:root[data-motion='off'] .accent-swatch:hover {
+  transform: none;
+}
+
+@media (hover: none) {
+  .dock-app:hover {
+    transform: none;
+    background: transparent;
+  }
+
+  .dock-app.active:hover {
+    background: color-mix(in srgb, var(--accent) 16%, var(--panel) 50%);
   }
 }

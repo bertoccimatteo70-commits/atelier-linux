@@ -2,7 +2,7 @@ import type { WallpaperId } from '../kernel/types';
 
 export type WallpaperKey = 'alba' | 'giorno' | 'tramonto' | 'notte';
 
-export const WALLPAPER_OPTIONS: { id: WallpaperId; label: string }[] = [
+export const WALLPAPER_OPTIONS: { id: Exclude<WallpaperId, 'custom'>; label: string }[] = [
   { id: 'auto', label: 'Automatico' },
   { id: 'alba', label: 'Alba' },
   { id: 'giorno', label: 'Giorno' },
@@ -19,7 +19,9 @@ export function wallpaperAt(now: Date): WallpaperKey {
 }
 
 export function resolveWallpaper(id: WallpaperId, now = new Date()): WallpaperKey {
-  return id === 'auto' ? wallpaperAt(now) : id;
+  if (id === 'auto') return wallpaperAt(now);
+  if (id === 'custom') return 'giorno';
+  return id;
 }
 
 function wrap(inner: string): string {

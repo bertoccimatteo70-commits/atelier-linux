@@ -3,6 +3,21 @@ const DB_VERSION = 1;
 
 let dbPromise: Promise<IDBDatabase> | null = null;
 
+function friendlyDbError(error: unknown, fallback: string): Error {
+  const name =
+    error && typeof error === 'object' && 'name' in error
+      ? String((error as { name?: unknown }).name ?? '')
+      : '';
+  if (name === 'QuotaExceededError') {
+    return new Error('Spazio esaurito: il browser non ha più spazio per salvare i dati.');
+  }
+  if (name === 'InvalidStateError' || name === 'AbortError') {
+    return new Error('Salvataggio interrotto: riprova.');
+  }
+  if (error instanceof Error && error.message) return new Error(`${fallback} ${error.message}`);
+  return new Error(fallback);
+}
+
 export function openDb(): Promise<IDBDatabase> {
   if (!('indexedDB' in globalThis)) {
     return Promise.reject(new Error('Questo browser non permette di salvare i dati (IndexedDB non disponibile).'));
@@ -85,8 +100,8 @@ export async function dbWrite(
       return;
     }
     tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error ?? new Error('Salvataggio non riuscito.'));
-    tx.onabort = () => reject(tx.error ?? new Error('Salvataggio interrotto.'));
+    tx.onerror = () => reject(friendlyDbError(tx.error, 'Salvataggio non riuscito.'));
+    tx.onabort = () => reject(friendlyDbError(tx.error, 'Salvataggio interrotto.'));
   });
 }
 

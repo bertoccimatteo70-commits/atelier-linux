@@ -1,14 +1,8 @@
-import type { IconName, AppIconName } from '../ui/icons';
+import type { IconName } from '../ui/icons';
 
-export type AppId =
-  | 'file'
-  | 'note'
-  | 'impostazioni'
-  | 'google'
-  | 'orologio'
-  | 'giochi'
-  | 'terminale'
-  | 'negozio';
+export type AppId = string;
+
+export type AppKind = 'builtin' | 'web';
 
 export interface OpenArgs {
   file?: string;
@@ -53,7 +47,11 @@ export interface AppDefinition {
   id: AppId;
   name: string;
   description: string;
-  icon: AppIconName;
+  icon: string;
+  kind?: AppKind;
+  pwa?: boolean;
+  url?: string;
+  category?: string;
   size: { w: number; h: number };
   min: { w: number; h: number };
   mount(ctx: AppContext, args?: OpenArgs): AppInstance | void;

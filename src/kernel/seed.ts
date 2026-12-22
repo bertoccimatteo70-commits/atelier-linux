@@ -11,33 +11,46 @@ import {
   SYSTEM_VERSION,
 } from './version';
 
-export const BENVENUTO_NOTE = `Benvenuto in Atelier Linux.
+export const BENVENUTO_NOTE = `Benvenuto in Atelier Linux 2.0.
 
 Questa è una nota. La trovi qui, in File e dal terminale.
-Scrivi quanto vuoi: si salva da solo.`;
+Scrivi quanto vuoi: si salva da solo, anche senza rete.`;
 
 export const GUIDE_TEXT = `Guida di Atelier Linux
 
 ## Benvenuto
-Atelier Linux è una distro che vive nel browser. I file, le note e le impostazioni restano salvati in questo browser, anche dopo la chiusura.
+Atelier Linux è una distro che vive nel browser. I file, le note, le app installate e le impostazioni restano salvati in questo browser, anche dopo la chiusura. Non è un vero kernel Linux: è un sistema completo che gira nella scheda, con dati persistenti.
 
-## Finestre
-Trascina una finestra dalla barra del titolo. Portala ai bordi dello schermo per agganciarla a metà o a tutto schermo. Usa i pulsanti in alto a destra per ridurre, ingrandire o chiudere. Con Esc chiudi menu e finestre di dialogo.
+## Finestre e scorciatoie
+Trascina una finestra dalla barra del titolo. Portala ai bordi dello schermo per agganciarla a metà o a tutto schermo. Usa i pulsanti in alto a destra per ridurre, ingrandire o chiudere. Le finestre aperte compaiono nella barra in basso: tocca un'icona per passare da una all'altra. Ctrl+K (o Cmd+K) apre il menu di avvio con la ricerca.
 
 ## Tablet
-Sul tablet un'applicazione alla volta riempie lo schermo. La striscia in alto ha orologio, stato e il pulsante per tornare alla schermata di partenza. La barra in basso ha icone grandi. Tieni premuto per aprire il menu contestuale.
+Sul tablet un'applicazione alla volta riempie lo schermo. La striscia in alto ha orologio, stato e il pulsante per tornare alla schermata iniziale. Il dock in basso ha icone grandi. Tieni premuto per aprire il menu contestuale. Scorri verso l'alto dal bordo inferiore per vedere le app recenti.
+
+## Negozio, PWA e app web
+Il Negozio elenca app web e giochi gratuiti. Una PWA è un sito con un manifest e un service worker: può funzionare offline e comportarsi come un'app. Un sito web semplice invece ha bisogno della rete. In questa versione puoi installare e disinstallare le app dal Negozio: quelle installate compaiono nel menu Start, nella ricerca, sulla scrivania e nel dock, ognuna con la sua icona e la sua finestra.
+Quando apri un'app web, Atelier prova a mostrarla dentro una finestra. Alcuni siti bloccano l'apertura dentro altre pagine: in quel caso usa "Apri in scheda". In Impostazioni > PWA e app web scegli se aprire le app web dentro Atelier o in una scheda del browser. Il browser non permette di installare una PWA di un altro sito al posto suo: l'installazione in Atelier aggiunge l'app al sistema, mentre per installare la PWA come app autonoma serve il pulsante del browser.
+
+## Aspetto e vetro
+In Impostazioni > Aspetto scegli tema chiaro, scuro o automatico, il colore d'accento, anche personalizzato, e lo sfondo, anche con una tua immagine. Il pannello Liquid Glass regola trasparenza e sfocatura del vetro, animazioni e modalità prestazioni. Con la modalità prestazioni il vetro diventa quasi solido e le animazioni si fermano: è pensata per tablet e dispositivi meno potenti.
+
+## Scrivania, dock e interfaccia
+In Impostazioni > Scrivania e dock puoi mostrare o nascondere le icone sulla scrivania, cambiare la dimensione del dock e mostrare i nomi delle app aperte. In Aspetto regoli anche la dimensione delle icone e quella dell'interfaccia.
 
 ## File e copie
-File mostra l'albero: Home, Documenti, Note e Sistema (sola lettura). In Impostazioni, sezione Dati, puoi esportare una copia di tutti i file e delle impostazioni, importarla su un altro browser o cancellare tutto.
+File mostra l'albero: Home, Documenti, Note e Sistema (sola lettura). In Impostazioni > Backup e ripristino esporti una copia di file, note, impostazioni e app installate, la importi su un altro browser o crei un punto di ripristino locale. Prima di importare o azzerare, Atelier salva da sola una copia locale dell'ultimo stato.
+
+## Impostazioni
+Il pannello Impostazioni raccoglie: Aspetto, Scrivania e dock, Applicazioni, PWA e app web, Notifiche e permessi, Lingua, data e ora, Spazio e file, Backup e ripristino, Sistema, Informazioni e processi. Ogni opzione funziona davvero e si vede subito.
 
 ## Terminale
-Il terminale lavora sugli stessi file delle altre applicazioni. Scrivi "help" per l'elenco dei comandi. Usa > e >> per scrivere su un file, e | per passare il risultato a grep, wc, head, tail o sort. Il tasto Tab completa comandi e percorsi; le frecce richiamano i comandi precedenti.
+Il terminale lavora sugli stessi file delle altre applicazioni. Scrivi "help" per l'elenco dei comandi. Usa > e >> per scrivere su un file, e | per passare il risultato a grep, wc, head, tail o sort. Il tasto Tab completa comandi e percorsi; le frecce richiamano i comandi precedenti. Prova sysinfo, df e ps.
 
 ## Giochi
 Lanterna è un puzzle di specchi: inclina gli specchi e accendi il raggio per raccogliere tutte le stelle e uscire dal lato giusto. Battito è un gioco di riflessi: tocca quando l'ago passa nell'arco acceso. I record restano salvati.
 
 ## Google
-Google cerca solo dentro Atelier: applicazioni, file, note, impostazioni e sezioni di questa guida. Non serve la rete.`;
+Google cerca solo dentro Atelier: applicazioni, app installate, file, note, impostazioni e sezioni di questa guida. Non serve la rete.`;
 
 export function seedFs(now = Date.now()): FsNode[] {
   const dir = (path: string, readonly = false): FsNode => ({

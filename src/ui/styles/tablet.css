@@ -1,6 +1,6 @@
 :root.mode-tablet {
-  --strip-h: calc(48px + env(safe-area-inset-top, 0px));
-  --taskbar-h: calc(80px + env(safe-area-inset-bottom, 0px));
+  --strip-h: calc(46px + env(safe-area-inset-top, 0px));
+  --taskbar-h: calc(92px + env(safe-area-inset-bottom, 0px));
   --dock-h: var(--taskbar-h);
 }
 
@@ -11,10 +11,10 @@
   gap: 8px;
   padding: env(safe-area-inset-top, 0px) calc(8px + env(safe-area-inset-right, 0px)) 0
     calc(16px + env(safe-area-inset-left, 0px));
-  background: var(--glass);
-  backdrop-filter: blur(22px) saturate(1.35);
-  -webkit-backdrop-filter: blur(22px) saturate(1.35);
-  border-bottom: 1px solid var(--line);
+  background: var(--glass-sheen), var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  border-bottom: 1px solid var(--glass-border);
 }
 
 .strip-left {
@@ -48,7 +48,7 @@
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -62,70 +62,91 @@
 
 .strip-home {
   justify-self: end;
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   display: grid;
   place-items: center;
-  border-radius: 12px;
+  border-radius: 13px;
   color: var(--text);
+  transition: background var(--dur-1) var(--ease);
 }
 
 .strip-home:active {
-  background: var(--panel-3);
+  background: color-mix(in srgb, var(--panel) 60%, transparent);
 }
 
-/* Dock */
+/* Dock tablet: pillola flottante */
 .mode-tablet #taskbar {
-  display: block;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  left: 0;
+  right: 0;
+  bottom: 0;
   height: var(--taskbar-h);
-  padding: 0;
+  padding: 0 10px calc(10px + env(safe-area-inset-bottom, 0px));
   background: transparent;
   border: 0;
-  backdrop-filter: none;
+  border-radius: 0;
+  box-shadow: none;
   -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .tb-dock {
-  height: 100%;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 0 calc(10px + env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px)
-    calc(10px + env(safe-area-inset-left, 0px));
-  background: var(--glass);
-  backdrop-filter: blur(22px) saturate(1.35);
-  -webkit-backdrop-filter: blur(22px) saturate(1.35);
-  border-top: 1px solid var(--line);
+  gap: 6px;
+  max-width: 100%;
+  padding: 9px 13px;
+  border-radius: 26px;
+  background: var(--glass-sheen), var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-hi), var(--shadow-2);
   overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tb-dock::-webkit-scrollbar {
+  display: none;
 }
 
 .dock-app {
   position: relative;
-  width: 56px;
-  height: 56px;
+  width: var(--dock-btn);
+  height: var(--dock-btn);
   display: grid;
   place-items: center;
   border-radius: 16px;
+  border: 1px solid transparent;
   flex: none;
   transition:
-    transform var(--dur-1) var(--ease),
-    background var(--dur-1) var(--ease);
+    transform var(--dur-1) var(--spring),
+    background var(--dur-1) var(--ease),
+    border-color var(--dur-1) var(--ease);
+}
+
+.dock-app .app-svg {
+  width: var(--dock-icon);
+  height: var(--dock-icon);
 }
 
 .dock-app:active {
-  transform: scale(0.93);
+  transform: scale(0.92);
 }
 
 .dock-app.active {
-  background: var(--accent-soft);
+  background: color-mix(in srgb, var(--accent) 16%, var(--panel) 50%);
+  border-color: color-mix(in srgb, var(--accent) 32%, transparent);
 }
 
 .dock-app.open::after,
 .dock-app.active::after {
   content: '';
   position: absolute;
-  bottom: 4px;
+  bottom: 3px;
   left: 50%;
   transform: translateX(-50%);
   width: 5px;
@@ -135,12 +156,12 @@
 }
 
 .dock-recents {
-  width: 54px;
-  height: 54px;
+  width: calc(var(--dock-btn) - 2px);
+  height: calc(var(--dock-btn) - 2px);
   display: grid;
   place-items: center;
   border-radius: 16px;
-  background: var(--panel-2);
+  background: color-mix(in srgb, var(--panel) 62%, transparent);
   border: 1px solid var(--line);
   color: var(--text);
   margin-left: 4px;
@@ -149,7 +170,7 @@
 }
 
 .dock-recents:active {
-  transform: scale(0.93);
+  transform: scale(0.92);
 }
 
 /* Fullscreen windows between strip and dock */
@@ -175,6 +196,7 @@
 .mode-tablet .win-btn {
   width: 44px;
   height: 44px;
+  border-radius: 12px;
 }
 
 .mode-tablet .win-btn-min,
@@ -189,8 +211,8 @@
 }
 
 .mode-tablet .win-ic .app-svg {
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
 }
 
 .mode-tablet #notifications {
@@ -222,19 +244,19 @@
 
 .home-head {
   text-align: center;
-  padding: 14px 24px;
-  border-radius: 18px;
-  background: var(--glass);
-  border: 1px solid var(--line);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  box-shadow: var(--shadow-1);
+  padding: 14px 26px;
+  border-radius: 20px;
+  background: var(--glass-sheen), var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-hi), var(--shadow-1);
 }
 
 .home-title {
   font-size: 22px;
   font-weight: 800;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
 .home-sub {
@@ -245,24 +267,25 @@
 
 .home-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(92px, 108px));
+  grid-template-columns: repeat(auto-fit, minmax(96px, 112px));
   justify-content: center;
   gap: 12px;
-  width: min(100%, 820px);
+  width: min(100%, 860px);
 }
 
 .home-app {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 9px;
-  padding: 16px 8px 13px;
-  border-radius: 18px;
-  background: var(--glass);
-  border: 1px solid var(--line);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  box-shadow: var(--shadow-1);
+  padding: 17px 8px 13px;
+  border-radius: 20px;
+  background: var(--glass-sheen), var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-hi), var(--shadow-1);
   color: var(--text);
   transition:
     transform var(--dur-1) var(--ease),
@@ -276,21 +299,35 @@
 .home-app-ic {
   display: grid;
   place-items: center;
+  filter: drop-shadow(0 6px 10px rgba(30, 16, 6, 0.2));
+}
+
+.home-app-ic .app-svg {
+  width: 56px;
+  height: 56px;
 }
 
 .home-app-name {
   font-size: 12.5px;
   font-weight: 700;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Recents */
 #recents {
   display: block;
-  background: rgba(14, 11, 8, 0.5);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(14, 11, 8, 0.48);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
   padding-top: var(--strip-h);
   animation: fade-in var(--dur-2) var(--ease);
+}
+
+#recents[hidden] {
+  display: none;
 }
 
 .recents-backdrop {
@@ -334,15 +371,19 @@
 }
 
 .recents-head .btn {
-  background: var(--glass);
-  border-color: var(--line);
+  background: var(--glass-sheen), var(--glass-bg);
+  border-color: var(--glass-border);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
 }
 
 .recents-head .icon-btn {
   width: 44px;
   height: 44px;
-  background: var(--glass);
-  border: 1px solid var(--line);
+  background: var(--glass-sheen), var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
 }
 
 .recents-strip {
@@ -357,9 +398,9 @@
 
 .recents-panel .empty {
   align-self: center;
-  background: var(--glass);
-  border: 1px solid var(--line);
-  border-radius: 18px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
   max-width: 420px;
 }
 
@@ -367,11 +408,13 @@
   flex: none;
   width: 248px;
   padding: 11px;
-  border-radius: 18px;
-  background: var(--panel);
+  border-radius: 20px;
+  background: var(--glass-sheen), var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
   color: var(--text);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-2);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-hi), var(--shadow-2);
   cursor: pointer;
   scroll-snap-align: center;
   animation: pop-in var(--dur-2) var(--ease);
@@ -381,7 +424,7 @@
   position: relative;
   width: 224px;
   height: 150px;
-  border-radius: 10px;
+  border-radius: 12px;
   overflow: hidden;
   background: var(--panel-2);
   border: 1px solid var(--line);
@@ -422,7 +465,7 @@
   flex: 1;
   min-width: 0;
   font-size: 13.5px;
-  font-weight: 700;
+  font-weight: 800;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -444,7 +487,7 @@
   color: var(--text);
 }
 
-/* Larger touch targets in tablet mode */
+/* Touch target più grandi in modalità tablet */
 .mode-tablet .btn {
   height: 44px;
   padding: 0 16px;
@@ -493,7 +536,7 @@
 }
 
 .mode-tablet .dialog {
-  width: min(480px, 100%);
+  width: min(500px, 100%);
   padding: 24px;
 }
 

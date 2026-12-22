@@ -82,8 +82,10 @@ function container(): HTMLElement {
 }
 
 function area(): { w: number; h: number } {
-  const bar = tabletMode ? 0 : (document.getElementById('taskbar')?.offsetHeight ?? 56);
-  return { w: window.innerWidth, h: Math.max(200, window.innerHeight - bar) };
+  const css = getComputedStyle(document.documentElement);
+  const fromVar = parseFloat(css.getPropertyValue('--taskbar-h'));
+  const bar = Number.isFinite(fromVar) && fromVar > 0 ? fromVar : 56;
+  return { w: window.innerWidth, h: Math.max(200, window.innerHeight - (tabletMode ? 0 : bar)) };
 }
 
 export function setTabletMode(on: boolean): void {

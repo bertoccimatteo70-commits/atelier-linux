@@ -1,4 +1,11 @@
-export type KernelErrorCode = 'ENOENT' | 'EEXIST' | 'ENOTDIR' | 'EISDIR' | 'EACCES' | 'EINVAL';
+export type KernelErrorCode =
+  | 'ENOENT'
+  | 'EEXIST'
+  | 'ENOTDIR'
+  | 'EISDIR'
+  | 'EACCES'
+  | 'EINVAL'
+  | 'ENOSPC';
 
 export class KernelError extends Error {
   constructor(
@@ -15,6 +22,7 @@ export function isKernelError(error: unknown): error is KernelError {
 }
 
 export function errorText(error: unknown): string {
-  if (error instanceof Error) return error.message;
+  if (error instanceof Error && error.message) return error.message;
+  if (typeof error === 'string' && error) return error;
   return 'Errore imprevisto.';
 }

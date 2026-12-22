@@ -320,8 +320,8 @@ function formatBytes(n: number): string {
 
 function cmdSysinfo(): CmdResult {
   const a = kernel.system.about();
-  const up = kernel.system.uptime();
-  const secs = Math.floor(up / 1000);
+  // uptime() restituisce già i secondi.
+  const secs = kernel.system.uptime();
   const hh = Math.floor(secs / 3600);
   const mm = Math.floor((secs % 3600) / 60);
   const ss = secs % 60;
@@ -367,7 +367,7 @@ async function cmdDf(): Promise<CmdResult> {
   await walk('/');
   let quota = '';
   try {
-    if (navigator.storage?.estimate) {
+    if (typeof navigator !== 'undefined' && navigator.storage?.estimate) {
       const est = await navigator.storage.estimate();
       if (est.quota) quota = `\nSpazio concesso dal browser: ${formatBytes(est.quota)}`;
     }

@@ -2,7 +2,7 @@ import { kernel } from '../../kernel';
 import type { FsNode } from '../../kernel/types';
 import { NOTES_DIR } from '../../kernel/version';
 import type { AppId } from '../../system/types';
-import { APP_LIST } from '../registry';
+import { listAvailableApps } from '../registry';
 
 export type SearchAction =
   | { type: 'app'; id: AppId }
@@ -30,22 +30,52 @@ const SETTINGS_INDEX = [
   {
     view: 'aspetto',
     title: 'Aspetto',
-    words: 'sfondo sfondi tema chiaro scuro colore accento wallpaper',
+    words: 'sfondo sfondi wallpaper tema chiaro scuro automatico colore accento personalizzato vetro liquid glass blur trasparenza animazioni prestazioni icone dimensione interfaccia',
+  },
+  {
+    view: 'scrivania',
+    title: 'Scrivania e dock',
+    words: 'scrivania desktop icone dock taskbar barra nomi dimensione',
+  },
+  {
+    view: 'applicazioni',
+    title: 'Applicazioni',
+    words: 'applicazioni app installate disinstalla disattiva riattiva negozio',
+  },
+  {
+    view: 'web',
+    title: 'PWA e app web',
+    words: 'pwa app web siti scheda finestra predefinite browser installa disinstalla',
+  },
+  {
+    view: 'notifiche',
+    title: 'Notifiche e permessi',
+    words: 'notifiche avvisi permessi suoni toast browser memoria persistente',
+  },
+  {
+    view: 'tempo',
+    title: 'Lingua, data e ora',
+    words: 'lingua data ora orologio 24 secondi formato locale fuso',
+  },
+  {
+    view: 'spazio',
+    title: 'Spazio e file',
+    words: 'spazio file archivio memoria pulisci esporta occupato',
+  },
+  {
+    view: 'dati',
+    title: 'Backup e ripristino',
+    words: 'dati backup copia ripristino importa esporta snapshot punto cancella tutto',
   },
   {
     view: 'sistema',
     title: 'Sistema',
-    words: 'nome utente suoni modalità automatica desktop tablet',
-  },
-  {
-    view: 'dati',
-    title: 'Dati',
-    words: 'esporta importa copia backup cancella tutto ripristino',
+    words: 'sistema nome utente modalità automatica desktop tablet riavvia',
   },
   {
     view: 'informazioni',
-    title: 'Informazioni',
-    words: 'versione kernel rilascio tempo attività uptime atelier',
+    title: 'Informazioni e processi',
+    words: 'informazioni versione kernel rilascio tempo attività uptime processi monitor',
   },
 ];
 
@@ -76,14 +106,22 @@ export async function searchAll(rawQuery: string): Promise<SearchGroup[]> {
   if (!q) return [];
   const groups: SearchGroup[] = [];
 
-  const appItems: SearchItem[] = APP_LIST.filter(
-    (a) => a.name.toLowerCase().includes(q) || a.description.toLowerCase().includes(q),
-  ).map((a) => ({
-    kind: 'app',
-    title: a.name,
-    subtitle: a.description,
-    action: { type: 'app', id: a.id },
-  }));
+  const appItems: SearchItem[] = listAvailableApps()
+    .filter(
+      (a) =>
+        a.name.toLowerCase().includes(q) ||
+        a.description.toLowerCase().includes(q) ||
+        (a.category ?? '').toLowerCase().includes(q),
+    )
+    .map((a) => ({
+      kind: 'app',
+      title: a.name,
+      subtitle:
+        a.kind === 'web'
+          ? `${a.category ?? 'App web'} · ${a.pwa ? 'PWA' : 'Sito web'}`
+          : a.description,
+      action: { type: 'app', id: a.id },
+    }));
   if (appItems.length) groups.push({ kind: 'app', label: 'Applicazioni', items: appItems });
 
   const nodes: FsNode[] = [];

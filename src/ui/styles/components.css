@@ -11,45 +11,55 @@
   background: var(--panel);
   color: var(--text);
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
   transition:
     background var(--dur-1) var(--ease),
     border-color var(--dur-1) var(--ease),
-    transform var(--dur-1) var(--ease);
+    transform var(--dur-1) var(--ease),
+    box-shadow var(--dur-1) var(--ease);
 }
 
 .btn:hover {
   background: var(--panel-3);
+  border-color: var(--line-strong);
 }
 
 .btn:active {
-  transform: translateY(1px);
+  transform: translateY(1px) scale(0.985);
 }
 
 .btn.primary {
-  background: var(--accent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 86%, #fff 14%), var(--accent));
   color: var(--accent-contrast);
-  border-color: transparent;
+  border-color: color-mix(in srgb, var(--accent) 70%, #000 8%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 4px 12px color-mix(in srgb, var(--accent) 28%, transparent);
 }
 
 .btn.primary:hover {
-  background: var(--accent-strong);
-}
-
-.btn.danger {
-  background: var(--danger);
-  color: #fff;
+  background: linear-gradient(180deg, var(--accent), var(--accent-strong));
   border-color: transparent;
 }
 
+.btn.danger {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--danger) 88%, #fff 12%), var(--danger));
+  color: #fff;
+  border-color: transparent;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+:root[data-theme='scuro'] .btn.danger {
+  color: #2a0d0a;
+}
+
 .btn.danger:hover {
-  filter: brightness(0.92);
+  filter: brightness(0.94);
 }
 
 .btn.ghost {
   background: transparent;
   border-color: transparent;
+  box-shadow: none;
 }
 
 .btn.ghost:hover {
@@ -60,6 +70,7 @@
   opacity: 0.42;
   cursor: default;
   transform: none;
+  box-shadow: none;
 }
 
 .icon-btn {
@@ -67,10 +78,12 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: 10px;
   color: var(--text);
   flex: none;
-  transition: background var(--dur-1) var(--ease);
+  transition:
+    background var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease);
 }
 
 .icon-btn:hover {
@@ -91,6 +104,8 @@
   background: var(--panel);
   color: var(--text);
   font-size: 13.5px;
+  font-weight: 500;
+  box-shadow: inset 0 1px 2px rgba(20, 10, 2, 0.05);
   user-select: text;
   -webkit-user-select: text;
 }
@@ -121,27 +136,31 @@
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(15, 12, 9, 0.38);
-  backdrop-filter: blur(4px);
+  background: rgba(18, 12, 6, 0.42);
+  -webkit-backdrop-filter: blur(8px) saturate(1.1);
+  backdrop-filter: blur(8px) saturate(1.1);
   animation: fade-in var(--dur-2) var(--ease);
 }
 
 .dialog {
-  width: min(430px, 100%);
+  width: min(450px, 100%);
   max-height: calc(100dvh - 48px);
   overflow: auto;
-  padding: 20px;
-  border-radius: 16px;
-  border: 1px solid var(--line);
-  background: var(--panel);
+  padding: 22px;
+  border-radius: 22px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-sheen), var(--glass-bg);
+  -webkit-backdrop-filter: blur(28px) saturate(1.5);
+  backdrop-filter: blur(28px) saturate(1.5);
   color: var(--text);
-  box-shadow: var(--shadow-2);
-  animation: pop-in var(--dur-2) var(--ease);
+  box-shadow: var(--glass-hi), var(--shadow-3);
+  animation: pop-in var(--dur-2) var(--spring);
 }
 
 .dialog-title {
-  font-size: 17px;
-  font-weight: 700;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
   margin-bottom: 10px;
 }
 
@@ -163,7 +182,7 @@
 .dialog-error {
   margin-top: 8px;
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--danger);
 }
 
@@ -178,15 +197,15 @@
 .menu {
   position: fixed;
   z-index: 300;
-  min-width: 196px;
-  max-width: min(300px, calc(100vw - 16px));
+  min-width: 200px;
+  max-width: min(310px, calc(100vw - 16px));
   padding: 6px;
-  background: var(--glass);
-  backdrop-filter: blur(20px) saturate(1.35);
-  -webkit-backdrop-filter: blur(20px) saturate(1.35);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  box-shadow: var(--shadow-2);
+  background: var(--glass-sheen), var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  box-shadow: var(--glass-hi), var(--shadow-2);
   animation: pop-in var(--dur-1) var(--ease);
 }
 
@@ -197,16 +216,16 @@
   width: 100%;
   min-height: 34px;
   padding: 0 10px;
-  border-radius: 8px;
+  border-radius: 10px;
   font-size: 13.5px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--text);
   text-align: left;
 }
 
 .menu-item:hover,
 .menu-item:focus-visible {
-  background: var(--accent-soft);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
   outline: none;
 }
 
@@ -241,13 +260,15 @@
   width: 44px;
   height: 26px;
   border-radius: 999px;
-  background: var(--line-strong);
+  background: color-mix(in srgb, var(--muted) 30%, transparent);
   flex: none;
+  box-shadow: inset 0 1px 2px rgba(20, 10, 2, 0.18);
   transition: background var(--dur-1) var(--ease);
 }
 
 .switch.on {
-  background: var(--accent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 86%, #fff 14%), var(--accent));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 .switch-knob {
@@ -258,8 +279,8 @@
   height: 20px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
-  transition: transform var(--dur-2) var(--ease);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  transition: transform var(--dur-2) var(--spring);
 }
 
 .switch.on .switch-knob {
@@ -269,9 +290,10 @@
 /* Segmented */
 .segmented {
   display: inline-flex;
+  flex-wrap: wrap;
   padding: 3px;
   gap: 3px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--panel-3);
   border: 1px solid var(--line);
 }
@@ -279,19 +301,24 @@
 .seg-btn {
   height: 30px;
   padding: 0 13px;
-  border-radius: 8px;
+  border-radius: 9px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--muted);
   transition:
     background var(--dur-1) var(--ease),
-    color var(--dur-1) var(--ease);
+    color var(--dur-1) var(--ease),
+    box-shadow var(--dur-1) var(--ease);
+}
+
+.seg-btn:hover {
+  color: var(--text);
 }
 
 .seg-btn.active {
   background: var(--panel);
   color: var(--text);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
 /* Empty state */
@@ -318,7 +345,7 @@
 
 .empty-title {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--text);
 }
 

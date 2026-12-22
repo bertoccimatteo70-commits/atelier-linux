@@ -1,7 +1,7 @@
 import { dbWrite } from './db';
 import { KernelError } from './errors';
 import { loadFs, isReadonlyPath, refreshFs, snapshotFs } from './fs';
-import { kvGetAll } from './kv';
+import { kvDelete, kvGet, kvGetAll, kvSet } from './kv';
 import { dirname, normalize } from './paths';
 import { seedFs } from './seed';
 import { loadSettings } from './settings';
@@ -16,13 +16,24 @@ export interface Backup {
   kv: Record<string, unknown>;
 }
 
+export interface LocalSnapshot {
+  format: 'atelier-snapshot';
+  version: 1;
+  at: number;
+  backup: Backup;
+}
+
+export const SNAPSHOT_KEY = 'backup:snapshot';
+
 export async function exportAll(): Promise<Backup> {
+  const kv = await kvGetAll();
+  delete kv[SNAPSHOT_KEY];
   return {
     format: 'atelier-backup',
     version: 1,
     exportedAt: Date.now(),
     fs: snapshotFs(),
-    kv: await kvGetAll(),
+    kv,
   };
 }
 
@@ -39,7 +50,18 @@ export function isBackupShape(data: unknown): data is Backup {
   );
 }
 
-function validateNodes(raw: unknown[]): FsNode[] {
+export function isLocalSnapshotShape(data: unknown): data is LocalSnapshot {
+  if (!data || typeof data !== 'object') return false;
+  const o = data as Record<string, unknown>;
+  return (
+    o['format'] === 'atelier-snapshot' &&
+    o['version'] === 1 &&
+    typeof o['at'] === 'number' &&
+    isBackupShape(o['backup'])
+  );
+}
+
+export function validateNodes(raw: unknown[]): FsNode[] {
   const map = new Map<string, FsNode>();
   const t = Date.now();
   for (const item of raw) {
@@ -85,6 +107,15 @@ function validateNodes(raw: unknown[]): FsNode[] {
   return [...map.values()];
 }
 
+function cleanKv(raw: Record<string, unknown>): Record<string, unknown> {
+  const kv: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (key === SNAPSHOT_KEY) continue;
+    kv[key] = value;
+  }
+  return kv;
+}
+
 async function writeAll(nodes: FsNode[], kv: Record<string, unknown>): Promise<void> {
   await dbWrite(['fs', 'kv'], (s) => {
     const fsStore = s['fs']!;
@@ -98,17 +129,62 @@ async function writeAll(nodes: FsNode[], kv: Record<string, unknown>): Promise<v
   await loadSettings();
 }
 
+async function saveSnapshot(backup: Backup): Promise<void> {
+  const snap: LocalSnapshot = {
+    format: 'atelier-snapshot',
+    version: 1,
+    at: Date.now(),
+    backup,
+  };
+  await kvSet(SNAPSHOT_KEY, snap);
+}
+
+export async function createLocalSnapshot(): Promise<LocalSnapshot> {
+  const backup = await exportAll();
+  await saveSnapshot(backup);
+  const stored = await kvGet<LocalSnapshot | null>(SNAPSHOT_KEY, null);
+  return stored ?? {
+    format: 'atelier-snapshot',
+    version: 1,
+    at: Date.now(),
+    backup,
+  };
+}
+
+export async function getLocalSnapshot(): Promise<LocalSnapshot | null> {
+  const raw = await kvGet<unknown>(SNAPSHOT_KEY, null);
+  return isLocalSnapshotShape(raw) ? raw : null;
+}
+
+export async function deleteLocalSnapshot(): Promise<void> {
+  await kvDelete(SNAPSHOT_KEY);
+}
+
 export async function importAll(data: unknown): Promise<void> {
   if (!isBackupShape(data)) {
     throw new KernelError('EINVAL', 'Il file non è una copia valida di Atelier Linux.');
   }
+  const before = await exportAll();
   const nodes = validateNodes(data.fs);
-  const kv: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(data.kv)) kv[key] = value;
+  const kv = cleanKv(data.kv);
   await writeAll(nodes, kv);
-  await loadFs();
+  await saveSnapshot(before);
+}
+
+export async function restoreLocalSnapshot(): Promise<void> {
+  const snap = await getLocalSnapshot();
+  if (!snap) {
+    throw new KernelError('ENOENT', 'Non c’è una copia locale da ripristinare.');
+  }
+  const before = await exportAll();
+  const nodes = validateNodes(snap.backup.fs);
+  const kv = cleanKv(snap.backup.kv);
+  await writeAll(nodes, kv);
+  await saveSnapshot(before);
 }
 
 export async function resetAll(): Promise<void> {
-  await writeAll(seedFs(), {});
+  const before = await exportAll();
+  await writeAll(validateNodes(seedFs()), {});
+  await saveSnapshot(before);
 }
