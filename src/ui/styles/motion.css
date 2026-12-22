@@ -1,0 +1,98 @@
+/* Micro-dettagli di movimento */
+.btn:active:not(:disabled),
+.icon-btn:active:not(:disabled),
+.seg-btn:active,
+.tb-start:active,
+.tb-status:active,
+.tb-clock:active,
+.strip-home:active,
+.dock-recents:active {
+  transform: scale(0.96);
+}
+
+.win-btn:active {
+  transform: scale(0.94);
+}
+
+.note-item,
+.files-row,
+.set-nav-btn,
+.g-result,
+.start-app,
+.home-app,
+.tb-app,
+.dock-app,
+.menu-item,
+.timer-preset,
+.g-chip {
+  transition:
+    background var(--dur-1) var(--ease),
+    border-color var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease),
+    transform var(--dur-1) var(--ease),
+    box-shadow var(--dur-1) var(--ease);
+}
+
+.wall-card,
+.accent-swatch,
+.hub-card,
+.win-card,
+.dialog {
+  transition:
+    border-color var(--dur-1) var(--ease),
+    transform var(--dur-1) var(--ease),
+    box-shadow var(--dur-1) var(--ease);
+}
+
+.hub-card:hover {
+  border-color: var(--line-strong);
+}
+
+.tb-app:hover,
+.tb-start:hover,
+.tb-clock:hover,
+.tb-status:hover,
+.strip-home:hover,
+.dock-app:hover,
+.dock-recents:hover {
+  background: color-mix(in srgb, var(--panel-3) 80%, transparent);
+}
+
+.tb-app.active:hover {
+  background: var(--accent-soft);
+}
+
+.note-title::selection,
+.note-text::selection,
+.input::selection,
+.g-input::selection,
+.files-status::selection {
+  background: var(--accent-soft);
+}
+
+.clock-analog,
+.clock-digital {
+  animation: fade-in 260ms var(--ease);
+}
+
+.timer-ring {
+  animation: pop-in 220ms var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .win,
+  .win.closing,
+  .clock-analog,
+  .clock-digital,
+  .timer-ring,
+  .win-overlay,
+  .battito-overlay,
+  .toast {
+    animation: none !important;
+  }
+
+  .lanterna-beam pulse,
+  .beam-glow {
+    animation: none !important;
+  }
+}
