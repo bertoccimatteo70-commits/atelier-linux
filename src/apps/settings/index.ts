@@ -413,17 +413,34 @@ function mountSettings(ctx: AppContext, args?: OpenArgs): AppInstance {
       ['Rilascio', about.release],
       ['Utente', s.username],
       ['Tempo di attività', formatUptime(kernel.system.uptime())],
+      ['Processi attivi', String(kernel.proc.list().length)],
+      ['Spazio usato', '—'],
     ];
     const table = h('div', { class: 'set-about-rows' });
+    let storageValue: HTMLElement | null = null;
     for (const [label, value] of rows) {
+      const valEl = h('span', { class: 'set-about-value' }, value);
+      if (label === 'Spazio usato') storageValue = valEl;
       table.appendChild(
         h(
           'div',
           { class: 'set-about-row' },
           h('span', { class: 'set-about-label' }, label),
-          h('span', { class: 'set-about-value' }, value),
+          valEl,
         ),
       );
+    }
+    if (storageValue && navigator.storage?.estimate) {
+      void navigator.storage
+        .estimate()
+        .then((est) => {
+          if (!storageValue || est.usage === undefined) return;
+          const mb = (n: number): string => (n / (1024 * 1024)).toFixed(1);
+          storageValue.textContent = est.quota
+            ? `${mb(est.usage)} MB di ${mb(est.quota)} MB`
+            : `${mb(est.usage)} MB`;
+        })
+        .catch(() => undefined);
     }
     main.append(
       head('Informazioni'),
