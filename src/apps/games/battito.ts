@@ -294,15 +294,6 @@ export function startBattito(host: HTMLElement, _ctx: AppContext, onBack: () => 
     }
   });
 
-  board.addEventListener('keydown', (event) => {
-    if (event.key === ' ' || event.code === 'Space') {
-      event.preventDefault();
-      event.stopPropagation();
-      if (!playing) return;
-      tryHit();
-    }
-  });
-
   showIdleOverlay();
   updateHud();
   void kernel.kv
