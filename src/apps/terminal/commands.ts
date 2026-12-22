@@ -31,6 +31,8 @@ export const COMMAND_NAMES = [
   'cp',
   'ps',
   'kill',
+  'sysinfo',
+  'df',
   'open',
   'clear',
   'help',
@@ -57,6 +59,8 @@ const HELP_TEXT = `Comandi disponibili:
   cp [-r] <a> <b>      copia (con -r anche cartelle)
   ps                   elenca i processi
   kill <numero>        termina un processo
+  sysinfo              mostra kernel, versione e processi
+  df                   mostra lo spazio usato dai file
   open <app|file>      apre un'app o un file
   clear                pulisce lo schermo
   whoami               mostra l'utente
@@ -308,6 +312,75 @@ function cmdPs(): CmdResult {
   return ok(out);
 }
 
+function formatBytes(n: number): string {
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+  return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function cmdSysinfo(): CmdResult {
+  const a = kernel.system.about();
+  const up = kernel.system.uptime();
+  const secs = Math.floor(up / 1000);
+  const hh = Math.floor(secs / 3600);
+  const mm = Math.floor((secs % 3600) / 60);
+  const ss = secs % 60;
+  const user = kernel.settings.get().username;
+  const procs = kernel.proc.list();
+  const out =
+    `${a.name} ${a.version} (${a.hostname})\n` +
+    `Kernel:     ${a.kernel}\n` +
+    `Rilascio:   ${a.release}\n` +
+    `Utente:     ${user}\n` +
+    `Attività:   ${hh}h ${mm}m ${ss}s\n` +
+    `Processi:   ${procs.length}\n` +
+    `Finestre:   ${procs.filter((p) => p.pid >= 2).length}\n`;
+  return ok(out);
+}
+
+async function cmdDf(): Promise<CmdResult> {
+  let files = 0;
+  let dirs = 0;
+  let bytes = 0;
+  const walk = async (dir: string): Promise<void> => {
+    let children: FsNode[];
+    try {
+      children = await kernel.fs.list(dir);
+    } catch {
+      return;
+    }
+    for (const c of children) {
+      if (c.kind === 'dir') {
+        dirs += 1;
+        await walk(c.path);
+      } else {
+        files += 1;
+        try {
+          const text = await kernel.fs.read(c.path);
+          bytes += new TextEncoder().encode(text).length;
+        } catch {
+          /* ignora */
+        }
+      }
+    }
+  };
+  await walk('/');
+  let quota = '';
+  try {
+    if (navigator.storage?.estimate) {
+      const est = await navigator.storage.estimate();
+      if (est.quota) quota = `\nSpazio concesso dal browser: ${formatBytes(est.quota)}`;
+    }
+  } catch {
+    /* ignora */
+  }
+  const out =
+    `File: ${files}\n` +
+    `Cartelle: ${dirs}\n` +
+    `Testo salvato: ${formatBytes(bytes)}${quota}\n`;
+  return ok(out);
+}
+
 async function cmdKill(args: string[]): Promise<CmdResult> {
   if (!args.length) return fail('kill: manca il numero di processo. Prova “ps”.');
   const pid = Number(args[0]);
@@ -513,6 +586,10 @@ export async function runCommand(argv: string[], stdin: string, h: CmdHooks): Pr
       return cmdCp(args, h);
     case 'ps':
       return cmdPs();
+    case 'sysinfo':
+      return cmdSysinfo();
+    case 'df':
+      return cmdDf();
     case 'kill':
       return cmdKill(args);
     case 'open':

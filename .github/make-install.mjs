@@ -14,7 +14,7 @@ const manifest = {
   name: 'Atelier Linux',
   short_name: 'Atelier',
   description:
-    'Una distro Linux che gira nel browser: kernel, 7 app, temi, dati persistenti e copie esportabili.',
+    'Una distro Linux che gira nel browser: kernel, 8 app, Negozio, temi, dati persistenti e copie esportabili.',
   lang: 'it',
   id: './',
   start_url: './',
@@ -32,12 +32,14 @@ const manifest = {
 };
 fs.writeFileSync(path.join(pkg, 'manifest.webmanifest'), JSON.stringify(manifest, null, 2) + '\n');
 
-const sw = `const CACHE = 'atelier-linux-1.0';
+const sw = `const CACHE = 'atelier-linux-1.1';
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(['./', './index.html'])).then(() => self.skipWaiting())
-  );
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(['./', './index.html'])));
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
@@ -84,10 +86,13 @@ self.addEventListener('fetch', (event) => {
 `;
 fs.writeFileSync(path.join(pkg, 'sw.js'), sw);
 
-const leggimi = `Atelier Linux 1.0 - installazione da PC e da tablet Android
+const leggimi = `Atelier Linux 1.1 - installazione da PC e da tablet Android
 
 Questi file sono la versione installabile a mano. L'app funziona senza rete
 dopo la prima apertura: i dati restano nel browser.
+
+Modo piu' semplice: apri https://bertoccimatteo70-commits.github.io/atelier-linux/
+con Chrome o Edge e premi il pulsante "Installa".
 
 1) Installazione da PC (Windows, macOS o Linux) con Chrome o Edge
    - Metti la cartella con questi file in un posto fisso.
@@ -106,6 +111,14 @@ dopo la prima apertura: i dati restano nel browser.
    - Apri l'indirizzo con Chrome.
    - Menu (tre puntini), poi "Installa app" o "Aggiungi a schermata Home".
    - L'icona "Atelier" compare nella schermata Home e si apre a tutto schermo.
+
+Novita' della versione 1.1
+- Negozio: app web e giochi gratuiti da aprire con un tocco.
+- Pannello Sistema con processi e spazio usato.
+- Terminale: nuovi comandi sysinfo e df.
+- Ctrl+K apre il menu di avvio con la ricerca.
+- Guida al primo avvio in 3 passi.
+- Avviso quando c'e' una nuova versione.
 
 Note
 - Per installare l'app, il PC e il tablet devono usare un indirizzo sicuro:
