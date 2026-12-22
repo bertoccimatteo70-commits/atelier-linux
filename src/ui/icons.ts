@@ -58,6 +58,7 @@ export const APP_ICON_NAMES = [
   'orologio',
   'giochi',
   'terminale',
+  'negozio',
 ] as const;
 
 export type AppIconName = (typeof APP_ICON_NAMES)[number];
@@ -97,6 +98,11 @@ const APP_META: Record<AppIconName, { bg: string; fg: string; body: string }> = 
     bg: '#2F2B27',
     fg: '#F3EDE4',
     body: '<rect x="10" y="13" width="28" height="22" rx="5"/><path d="M16 21l4.5 3.5L16 28M24 28.5h7"/>',
+  },
+  negozio: {
+    bg: '#0F766E',
+    fg: '#ECFDF5',
+    body: '<path d="M13 18h22l-2 17H15z"/><path d="M18.5 18a5.5 5.5 0 0 1 11 0"/>',
   },
 };
 

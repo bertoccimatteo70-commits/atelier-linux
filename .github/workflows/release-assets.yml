@@ -21,12 +21,23 @@ jobs:
       - name: Crea gli archivi
         run: |
           cd pkg
-          zip -qr ../atelier-linux-1.0-pwa.zip .
+          zip -qr ../atelier-linux-1.1-pwa.zip .
           cd ..
-          git archive --format=zip -o atelier-linux-1.0-source.zip HEAD
-      - name: Carica gli asset della release
+          git archive --format=zip -o atelier-linux-1.1-source.zip HEAD
+      - name: Pubblica la release 1.1
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api --method POST -H "Content-Type: application/zip" --input atelier-linux-1.0-pwa.zip "https://uploads.github.com/repos/${{ github.repository }}/releases/492587664/assets?name=atelier-linux-1.0-pwa.zip" || true
-          gh api --method POST -H "Content-Type: application/zip" --input atelier-linux-1.0-source.zip "https://uploads.github.com/repos/${{ github.repository }}/releases/492587664/assets?name=atelier-linux-1.0-source.zip" || true
+          gh release view v1.1.0 >/dev/null 2>&1 || gh release create v1.1.0 --target main --title "Atelier Linux 1.1" --latest --notes "Atelier Linux 1.1
+
+          Novità:
+          - Negozio: app web e giochi gratuiti da aprire con un tocco.
+          - Pannello Sistema con processi attivi e spazio usato.
+          - Terminale: nuovi comandi sysinfo e df.
+          - Ctrl+K apre il menu di avvio con la ricerca.
+          - Guida al primo avvio in 3 passi.
+          - Avviso quando c'è una nuova versione.
+
+          Installazione più semplice (PC e tablet): https://bertoccimatteo70-commits.github.io/atelier-linux/"
+          gh release upload v1.1.0 atelier-linux-1.1-pwa.zip atelier-linux-1.1-source.zip --clobber
+          gh release edit v1.1.0 --latest
