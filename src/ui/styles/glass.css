@@ -1,0 +1,382 @@
+/* ============ Liquid Glass: sistema di superfici ============ */
+
+body {
+  font-size: calc(14px * var(--ui-scale));
+  background: var(--bg);
+}
+
+#wallpaper.is-custom {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+#wallpaper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 85% at 12% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 55%),
+    radial-gradient(90% 70% at 100% 100%, rgba(255, 255, 255, 0.14), transparent 60%);
+}
+
+:root[data-theme='scuro'] #wallpaper::after {
+  background:
+    radial-gradient(120% 85% at 12% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 55%),
+    radial-gradient(90% 70% at 100% 100%, rgba(0, 0, 0, 0.28), transparent 62%);
+}
+
+/* Superfici in vetro riutilizzabili */
+.glass-surface,
+.start,
+.status-pop,
+.toast,
+.menu,
+.dialog,
+.install-bar,
+.tb-dock,
+#taskbar,
+.home-head,
+.home-app,
+.recent-card,
+.recents-head .btn,
+.recents-head .icon-btn {
+  background: var(--glass-sheen), var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  border-color: var(--glass-border);
+}
+
+/* App e contenuto: superficie leggibile, il vetro resta sul bordo e sulla barra */
+.app {
+  background: var(--win-bg);
+}
+
+.win-body {
+  background: var(--win-bg);
+}
+
+/* Effetti disattivati */
+:root[data-glass='off'] #taskbar,
+:root[data-glass='off'] .start,
+:root[data-glass='off'] .status-pop,
+:root[data-glass='off'] .toast,
+:root[data-glass='off'] .menu,
+:root[data-glass='off'] .dialog,
+:root[data-glass='off'] .install-bar,
+:root[data-glass='off'] .tb-dock,
+:root[data-glass='off'] .win-bar,
+:root[data-glass='off'] .home-head,
+:root[data-glass='off'] .home-app,
+:root[data-glass='off'] .recent-card,
+:root[data-glass='off'] .mode-tablet #topstrip,
+:root[data-glass='off'] .recents-head .btn,
+:root[data-glass='off'] .recents-head .icon-btn,
+:root[data-glass='off'] .dialog-wrap {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-glass='off'] .dialog-wrap {
+  background: rgba(15, 12, 9, 0.5);
+}
+
+/* Modalità prestazioni: niente ombre profonde, niente animazioni */
+:root[data-perf='on'] .win,
+:root[data-perf='on'] .win.is-active,
+:root[data-perf='on'] #taskbar,
+:root[data-perf='on'] .start,
+:root[data-perf='on'] .toast,
+:root[data-perf='on'] .dialog,
+:root[data-perf='on'] .menu,
+:root[data-perf='on'] .status-pop {
+  box-shadow: 0 2px 8px rgba(20, 12, 4, 0.22);
+}
+
+:root[data-perf='on'] #taskbar,
+:root[data-perf='on'] .start,
+:root[data-perf='on'] .status-pop,
+:root[data-perf='on'] .toast,
+:root[data-perf='on'] .menu,
+:root[data-perf='on'] .dialog,
+:root[data-perf='on'] .win-bar,
+:root[data-perf='on'] .tb-dock,
+:root[data-perf='on'] .home-head,
+:root[data-perf='on'] .home-app,
+:root[data-perf='on'] .recent-card,
+:root[data-perf='on'] .install-bar {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--glass-solid);
+}
+
+/* Animazioni spente (impostazione o preferenza di sistema) */
+:root[data-motion='off'] *,
+:root[data-motion='off'] *::before,
+:root[data-motion='off'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Dimensione icone */
+.desk-ic .app-svg {
+  width: var(--desk-icon);
+  height: var(--desk-icon);
+}
+
+.start-app-ic .app-svg {
+  width: var(--start-icon);
+  height: var(--start-icon);
+}
+
+.tb-app-ic .app-svg {
+  width: var(--tb-icon);
+  height: var(--tb-icon);
+}
+
+.win-ic .app-svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Dimensione interfaccia */
+.btn {
+  height: calc(36px * var(--ui-scale));
+  padding: 0 calc(14px * var(--ui-scale));
+  font-size: calc(13.5px * var(--ui-scale));
+  border-radius: calc(12px * var(--ui-scale));
+}
+
+.icon-btn {
+  width: calc(32px * var(--ui-scale));
+  height: calc(32px * var(--ui-scale));
+  border-radius: calc(10px * var(--ui-scale));
+}
+
+.input {
+  height: calc(36px * var(--ui-scale));
+  font-size: calc(13.5px * var(--ui-scale));
+  border-radius: calc(12px * var(--ui-scale));
+}
+
+.menu-item {
+  min-height: calc(34px * var(--ui-scale));
+  font-size: calc(13.5px * var(--ui-scale));
+}
+
+.win-name {
+  font-size: calc(13px * var(--ui-scale));
+}
+
+.win-bar {
+  height: calc(44px * var(--ui-scale));
+}
+
+.set-card-title {
+  font-size: calc(14px * var(--ui-scale));
+}
+
+.set-card-text,
+.set-row-sub,
+.set-card .set-sub {
+  font-size: calc(12.5px * var(--ui-scale));
+}
+
+.set-nav-btn {
+  font-size: calc(13.5px * var(--ui-scale));
+}
+
+.set-title {
+  font-size: calc(24px * var(--ui-scale));
+}
+
+.set-sub {
+  font-size: calc(13.5px * var(--ui-scale));
+}
+
+.tb-app-name,
+.tb-time,
+.tb-date {
+  font-size: calc(12.5px * var(--ui-scale));
+}
+
+.tb-date {
+  font-size: calc(11px * var(--ui-scale));
+}
+
+/* Desktop: icone delle app */
+.desk-icons {
+  position: absolute;
+  top: 18px;
+  left: 16px;
+  right: 16px;
+  bottom: calc(var(--taskbar-h) + 8px);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 104px));
+  grid-auto-rows: max-content;
+  gap: 6px;
+  align-content: start;
+  justify-content: start;
+  overflow: auto;
+  padding: 4px;
+  pointer-events: none;
+}
+
+.desk-app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 6px 10px;
+  border-radius: 18px;
+  border: 1px solid transparent;
+  color: #fff;
+  text-align: center;
+  pointer-events: auto;
+  transition:
+    background var(--dur-1) var(--ease),
+    border-color var(--dur-1) var(--ease),
+    transform var(--dur-1) var(--ease),
+    box-shadow var(--dur-1) var(--ease);
+}
+
+.desk-app:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.24);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  transform: translateY(-2px);
+}
+
+.desk-app.selected {
+  background: color-mix(in srgb, var(--accent) 34%, rgba(255, 255, 255, 0.1));
+  border-color: rgba(255, 255, 255, 0.38);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+}
+
+:root[data-theme='chiaro'] .desk-app {
+  color: #fffdf8;
+  text-shadow: 0 1px 8px rgba(40, 22, 8, 0.55);
+}
+
+:root[data-theme='chiaro'] .desk-app .desk-name {
+  text-shadow: 0 1px 10px rgba(50, 26, 8, 0.7);
+}
+
+.desk-ic {
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 8px 14px rgba(30, 16, 6, 0.28));
+}
+
+.desk-ic-in {
+  display: grid;
+  place-items: center;
+}
+
+.desk-name {
+  max-width: 100%;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.desk-badge,
+.home-badge,
+.start-badge {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  background: rgba(255, 255, 255, 0.88);
+  color: #3d342b;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 2px 6px rgba(20, 10, 2, 0.16);
+}
+
+.desk-badge.pwa,
+.home-badge.pwa,
+.start-badge.pwa {
+  background: color-mix(in srgb, var(--accent) 88%, white);
+  color: var(--accent-contrast);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.home-badge,
+.start-badge {
+  background: var(--panel-3);
+  color: var(--muted);
+  border-color: var(--line);
+  position: absolute;
+}
+
+.start-badge {
+  top: 6px;
+  right: 8px;
+}
+
+.home-badge {
+  top: 8px;
+  right: 10px;
+}
+
+/* Scrollbar più discreta */
+* {
+  scrollbar-color: color-mix(in srgb, var(--line-strong) 80%, transparent) transparent;
+}
+
+/* Schermata di avvio */
+#boot {
+  background: radial-gradient(120% 90% at 20% 10%, #fbf1e2 0%, #f3dcc0 45%, #e4bd95 100%);
+}
+
+:root[data-theme='scuro'] #boot {
+  background: radial-gradient(120% 90% at 20% 10%, #2a231c 0%, #17130f 55%, #0d0b09 100%);
+  color: #f1e7d9;
+}
+
+/* Piccoli schermi: meno elementi nella barra */
+@media (max-width: 760px) {
+  .tb-search-label,
+  .tb-app-name,
+  .tb-empty {
+    display: none;
+  }
+
+  .tb-app.labeled {
+    padding: 0 7px;
+  }
+
+  .desk-icons {
+    grid-template-columns: repeat(auto-fill, minmax(84px, 94px));
+  }
+}
+
+@media (hover: none) {
+  .desk-app:hover {
+    background: transparent;
+    border-color: transparent;
+    transform: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .desk-app.selected,
+  .desk-app:active {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+}
